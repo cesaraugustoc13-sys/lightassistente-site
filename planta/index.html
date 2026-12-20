@@ -116,7 +116,7 @@ td.w{white-space:normal;min-width:220px}
  .dv{display:none}#bt{height:420px}#lst,#pr{max-height:none}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-#gl3{position:absolute;inset:0;width:100%;height:100%;display:none;cursor:grab;touch-action:none}
+#gl3{position:absolute;inset:0;width:100%;height:100%;display:none;cursor:default;touch-action:none}
 #cv.v3d #gl3{display:block}#cv.v3d .coord{display:none}#cv.v3d #svg,#cv.v3d .tools .so2d{display:none}.tools .so3d{display:none}#cv.v3d .tools .so3d{display:grid}
 .filtro{display:none;align-items:center;gap:6px;background:var(--amb);color:#1b1f24;border-radius:7px;padding:3px 4px 3px 10px;font-weight:700;font-size:13px}
 .filtro.on{display:flex}.filtro button{min-height:26px;padding:2px 8px;background:#1b1f24;color:#fff;border:0}
@@ -147,7 +147,7 @@ td.w{white-space:normal;min-width:220px}
 <header>
  <h1>PLANTA TÉCNICA</h1>
  <div class="seg" id="vistas">
-  <button data-v="topo" title="Tecla 1">Topo</button><button data-v="frente" title="Tecla 2">Frente</button><button data-v="lado" title="Tecla 3">Lado</button><button data-v="vara" title="Tecla 4">Por vara</button><button data-v="3d" title="Tecla 5: arrastar gira em volta do ponto travado; duplo clique trava o ponto">3D</button>
+  <button data-v="topo" title="Tecla 1: planta vista de cima (2D, melhor para selecionar)">Topo</button><button data-v="esq" title="Tecla 2: 3D olhando do lado esquerdo">Esquerda</button><button data-v="dir" title="Tecla 3: 3D olhando do lado direito">Direita</button><button data-v="fundo" title="Tecla 4: 3D do fundo do salão olhando para o palco">Fundo</button><button data-v="dge" title="Tecla 5: 3D na diagonal, do fundo esquerdo">Diag. esq.</button><button data-v="dgd" title="Tecla 6: 3D na diagonal, do fundo direito">Diag. dir.</button><button data-v="tfundo" title="Tecla 7: 3D do alto, atrás do público">Topo fundo</button><button data-v="3d" title="Tecla 8: 3D livre (arrastar gira, botão direito move, roda = zoom)">3D</button>
  </div>
  <span class="filtro" id="filtro"><span id="filtroT"></span><button id="filtroX" title="Mostrar todos os aparelhos">✕</button></span>
  <button id="bAf" title="Aparelhos um embaixo do outro ficam lado a lado, com linha até a posição real">Afastar sobrepostos</button>
@@ -178,6 +178,7 @@ td.w{white-space:normal;min-width:220px}
   <button id="zOut" title="Afastar (−)" aria-label="Afastar"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M8 11h6"/></svg></button>
   <button id="zFit" title="Ajustar tudo na tela (F)" aria-label="Ajustar"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
   <button class="so3d" id="bEst3d" title="Estilo MAQUETE: branco com contorno preto, truss preto e aparelhos na cor (como desenho técnico). Clique de novo = estilo real" aria-label="Estilo maquete"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg></button>
+  <button class="so3d" id="bZoomSel" title="Zoom no objeto: clique num objeto e depois aqui (tecla Z)" aria-label="Zoom no objeto"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
   <hr>
   <button class="so2d" data-tool="sel" title="Selecionar e mover (V)" aria-label="Selecionar"><svg viewBox="0 0 24 24"><path d="M5 3l14 8-6 1.5L10 19z"/></svg></button>
   <button class="so2d" data-tool="mao" title="Mover a vista (H). Também: arrastar o fundo" aria-label="Mover a vista"><svg viewBox="0 0 24 24"><path d="M8 13V5.5a1.5 1.5 0 013 0V12m0-7.5a1.5 1.5 0 013 0V12m0-6a1.5 1.5 0 013 0v8a6 6 0 01-6 6h-1a6 6 0 01-5-2.7L4 14.5a1.5 1.5 0 012.4-1.8L8 14.5"/></svg></button>
@@ -336,6 +337,7 @@ function glbTris(buf){        // GLB -> triângulos em metros, Z para cima (glTF
 function caixaTris(L,W,H){const x=L/2,y=W/2,z=H/2,v=[[-x,-y,-z],[x,-y,-z],[x,y,-z],[-x,y,-z],[-x,-y,z],[x,-y,z],[x,y,z],[-x,y,z]],f=[[0,2,1],[0,3,2],[4,5,6],[4,6,7],[0,1,5],[0,5,4],[1,2,6],[1,6,5],[2,3,7],[2,7,6],[3,0,4],[3,4,7]],o=[];f.forEach(t=>t.forEach(i=>o.push(...v[i])));return o}
 GEO.box=prepGeo(new Float32Array(caixaTris(1,1,1)));
 // GDTF: monta Base + Garfo + Corpo (e referências) na posição de cada eixo. Origem = ponto de fixação (garra).
+let GLBN=0;
 async function gdtfTris(g,dd){
  const nums=s=>(String(s||'').match(/-?\d+(?:\.\d+)?(?:e-?\d+)?/gi)||[]).map(Number);
  const mods={};[...dd.getElementsByTagName('Model')].forEach(m=>mods[m.getAttribute('Name')]=m);
@@ -347,7 +349,7 @@ async function gdtfTris(g,dd){
  async function mdl(nm){if(nm in cache)return cache[nm];const m=mods[nm];if(!m)return cache[nm]=null;
   const f=m.getAttribute('File'),L=+m.getAttribute('Length')||0,W=+m.getAttribute('Width')||0,H=+m.getAttribute('Height')||0;let t=null;
   if(f){const fl=g.file('models/gltf/'+f+'.glb')||g.file('models/gltf/'+f)||g.file(f+'.glb');
-   if(fl){t=glbTris(await fl.async('arraybuffer'));
+   if(fl){t=glbTris(await fl.async('arraybuffer'));GLBN++;
     if(t&&t.length){const lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(let i=0;i<t.length;i+=3)for(let k=0;k<3;k++){lo[k]=Math.min(lo[k],t[i+k]);hi[k]=Math.max(hi[k],t[i+k])}
      const want=[L,W,H],sc=[0,1,2].map(k=>{const sz=hi[k]-lo[k];return want[k]>0&&sz>1e-6&&Math.abs(want[k]/sz-1)>.03?want[k]/sz:1});
      if(sc.some(v=>v!==1))for(let i=0;i<t.length;i+=3)for(let k=0;k<3;k++){const c=(lo[k]+hi[k])/2;t[i+k]=c+(t[i+k]-c)*sc[k]}}}}
@@ -378,7 +380,7 @@ function arestas(k){if(EDG[k])return EDG[k];const g=GEO[k];if(!g)return null;con
   const o=mp.get(key);if(o){o.c++;if(o.c===2)o.d=o.n[0]*n[f]+o.n[1]*n[f+1]+o.n[2]*n[f+2]}else mp.set(key,{c:1,n:[n[f],n[f+1],n[f+2]],i:[f+e*3,f+((e+1)%3)*3],d:1})}}
  const out=[];for(const o of mp.values())if(o.c===1||(o.c===2&&o.d<cs))for(const i of o.i)out.push(t[i],t[i+1],t[i+2]);
  return EDG[k]=new Float32Array(out)}
-let girando3d=false;
+let girando3d=false,piv3=null;   // piv3 = ponto de giro travado no objeto embaixo do mouse (dono 20/12)
 let estilo3d=(()=>{try{return localStorage.getItem('planta.estilo3d')||'real'}catch(e){return'real'}})();
 function mkGL(cv){
  const gl=cv.getContext('webgl',{preserveDrawingBuffer:true,antialias:true,alpha:true,premultipliedAlpha:false});if(!gl)return null;
@@ -440,10 +442,10 @@ function cena3d(){
  const bb=caixaCena(),pz=P.oculto?0:-P.alt;
  box([(bb[0]+bb[1])/2,(bb[2]+bb[3])/2,pz-.02],I,[bb[1]-bb[0]+16,bb[3]-bb[2]+16,.02],'#e6e8ec',{chao:1});
  for(const a of S.ap.filter(visivel)){const m=M(a.mod),g=geoGet(m.geo),c=sel.has(a.id)?'#1e88e5':cor(a);
-  if(g)it.push({k:m.geo,M:Mde(fixR(a),[a.x,a.y,a.z]),c:hexRGB(c),ap:1});
-  else{const R=fixR(a),h=m.A/1000,cz=a.or?[a.x-R[2][0]*h/2,a.y-R[2][1]*h/2,a.z-R[2][2]*h/2]:[a.x,a.y,a.z];box(cz,R,[m.L/1000,m.P/1000,h],c,{ap:1})}}
+  if(g)it.push({k:m.geo,M:Mde(fixR(a),[a.x,a.y,a.z]),c:hexRGB(c),ap:1,id:a.id});
+  else{const R=fixR(a),h=m.A/1000,cz=a.or?[a.x-R[2][0]*h/2,a.y-R[2][1]*h/2,a.z-R[2][2]*h/2]:[a.x,a.y,a.z];box(cz,R,[m.L/1000,m.P/1000,h],c,{ap:1,id:a.id})}}
  const n0=it.length;
- for(const e of S.est.filter(real)){const hw=pf(e)/2-.025,L=e.x2-e.x1;let x=e.x1;
+ for(const e of S.est.filter(real)){const i0=it.length,hw=pf(e)/2-.025,L=e.x2-e.x1;let x=e.x1;
   segs(L).forEach((l,i)=>{const c=corPeca(e,i,l)||'#59616d';for(const sy of[-1,1])for(const sz of[-1,1])box([x+l/2,e.y+sy*hw,e.z+sz*hw],I,[l-.01,.045,.045],c);
    // diagonais em zigue-zague nas 4 faces + travessa nas pontas de cada peça (desenho de box truss)
    const nb=Math.max(1,Math.round(l/(hw*2.5))),b=l/nb,dl=Math.hypot(b,hw*2),ca=b/dl,sa=hw*2/dl;
@@ -451,12 +453,12 @@ function cena3d(){
     box([xm,e.y,e.z-hw],[[ca,sg*sa,0],[-sg*sa,ca,0],[0,0,1]],[dl,.018,.018],c);box([xm,e.y,e.z+hw],[[ca,-sg*sa,0],[sg*sa,ca,0],[0,0,1]],[dl,.018,.018],c);
     box([xm,e.y-hw,e.z],[[ca,0,sg*sa],[0,1,0],[-sg*sa,0,ca]],[dl,.018,.018],c);box([xm,e.y+hw,e.z],[[ca,0,-sg*sa],[0,1,0],[sg*sa,0,ca]],[dl,.018,.018],c)}
    for(const xx of[x+.02,x+l-.02]){box([xx,e.y,e.z-hw],I,[.03,hw*2,.03],c);box([xx,e.y,e.z+hw],I,[.03,hw*2,.03],c);box([xx,e.y-hw,e.z],I,[.03,.03,hw*2],c);box([xx,e.y+hw,e.z],I,[.03,.03,hw*2],c)}
-   x+=l})}
+   x+=l});for(let i=i0;i<it.length;i++)it[i].eid=e.id}
  for(let i=n0;i<it.length;i++)it[i].tr=1;        // peças das varas de truss
  if($('#eObj').checked)for(const o of S.obj){const so=selO.has(o.id),vs=visDe(o);if(o.tipo==='caixa'&&!$('#eCen').checked&&!so)continue;if(vs==='oculto'&&!so)continue;const R=eixos(o),g=geoGet(o.geo),c=so?'#1e88e5':corObj(o);
-  const tp=vs==='transp'&&!so,x={tr:o.tipo==='truss'?1:0,cen:tp&&o.tipo==='caixa'?1:0,sel:so?1:0,ap:o.tipo==='talha'?1:0};if(tp&&o.tipo!=='caixa')x.a=.25;
+  const tp=vs==='transp'&&!so,x={tr:o.tipo==='truss'?1:0,cen:tp&&o.tipo==='caixa'?1:0,sel:so?1:0,ap:o.tipo==='talha'?1:0,oid:o.id};if(tp&&o.tipo!=='caixa')x.a=.25;
   if(g)it.push(Object.assign({k:o.geo,M:Mde(R,o.o),c:hexRGB(c),a:tp?(o.tipo==='caixa'?.1:.25):1},x));else if(o.tipo==='talha')box(o.o,I,[.25,.25,.35],'#c62828',x);else if(o.tipo==='truss')it.push(Object.assign({k:trussGeo(o.L,o.W,o.H),M:Mde(R,o.o),c:hexRGB(c)},x));else box(o.o,R,[o.L,o.W,o.H],c,x)}
- if(girando3d)it.push({k:'box',M:Mde(I,c3.t,[.08,.08,.08]),c:[.9,.15,.15],sel:1,alvo:1});   // ponto de giro: só enquanto gira (dono 19/12)
+ if(girando3d)it.push({k:'box',M:Mde(I,piv3||c3.t,[.08,.08,.08]),c:[.9,.15,.15],sel:1,alvo:1});   // ponto de giro: só enquanto gira (dono 19/12)
  if(estilo3d==='maquete'){const PR=[.07,.07,.08],BR=[.97,.97,.97];
   for(const x of it){if(x.ap){x.e=x.c.map(v=>v*.35);continue}if(x.tr){x.c=[.13,.13,.14];continue}if(x.sel)continue;
    if(x.cen){x.c=BR;x.e=[.45,.47,.5];x.ea=.55;x.a=.22;continue}if(x.chao){x.c=[1,1,1];continue}x.c=BR;x.e=PR}}
@@ -467,7 +469,7 @@ function caixaCena(){const xs=[],ys=[],zs=[];S.ap.forEach(a=>{xs.push(a.x);ys.pu
 function render3d(){const cv=$('#gl3'),r=cv.getBoundingClientRect(),dp=window.devicePixelRatio||1,W=Math.round(r.width*dp),H=Math.round(r.height*dp);if(!W||!H)return;
  if(!G3)G3=mkGL(cv)||false;if(!G3){$('#vtag').textContent='Este navegador não abriu o WebGL: a vista 3D não funciona aqui.';return}
  G3.draw(W,H,vp3(W,H),cena3d(),estilo3d==='maquete'?[1,1,1,1]:[.86,.88,.91,1]);$('#bEst3d')?.classList.toggle('on',estilo3d==='maquete');
- $('#hint').textContent='5 ou botão 3D · F ajusta tudo · roda = zoom · clique seleciona (fica azul) · duplo clique num aparelho, truss ou no chão trava o ponto de giro';$('#vtag').textContent='3D · arrastar = girar em volta do ponto vermelho · botão direito/meio ou Shift = mover · roda = zoom · duplo clique = travar o ponto'}
+ $('#hint').textContent='Teclas 2 a 8 = vistas 3D prontas · F ajusta tudo · clique seleciona (fica azul, a câmera não mexe) · 👁 ou Z = zoom no objeto · Ctrl+G agrupa · duplo clique trava o ponto de giro';$('#vtag').textContent='3D · clique = selecionar · arrastar = girar (segurando em cima de um objeto, gira em volta dele) · botão direito arrastado = mover · roda = zoom · 👁 = zoom no objeto (Z) · duplo clique = travar o ponto de giro'}
 function ajustar3d(){const ls=[...S.ap.filter(a=>sel.has(a.id)&&visivel(a)).map(a=>({x:a.x,y:a.y,z:a.z})),...S.obj.filter(o=>selO.has(o.id)).flatMap(o=>o.tipo==='truss'?[pontaObj(o,-1),pontaObj(o,1)]:[o.o]).map(p=>({x:p[0],y:p[1],z:p[2]}))];
  if(ls.length){const ax=k=>ls.map(a=>a[k]),b=[Math.min(...ax('x'))-1,Math.max(...ax('x'))+1,Math.min(...ax('y'))-1,Math.max(...ax('y'))+1,Math.min(...ax('z'))-1,Math.max(...ax('z'))+1];c3.t=[(b[0]+b[1])/2,(b[2]+b[3])/2,(b[4]+b[5])/2];c3.d=Math.max(2,Math.hypot(b[1]-b[0],b[3]-b[2],b[5]-b[4])*.9);return render()}
  const b=caixaCena();c3.t=[(b[0]+b[1])/2,(b[2]+b[3])/2,(b[4]+b[5])/2];c3.d=Math.max(6,Math.hypot(b[1]-b[0],b[3]-b[2],b[5]-b[4])*.8);render()}
@@ -486,7 +488,7 @@ function carregar(){
  ULT=(p&&p.ap&&(p.ap.length||p.obj?.length))?p:null;
  S=(h&&h.S&&h.S.ap)?h.S:vazio();inicio=!(h&&h.S&&h.S.ap);
  S.anot=S.anot||[];S.obj=S.obj||[];
- if(u){view=u.view||view;corPor=u.corPor||corPor;afastar=u.afastar??afastar;tab=u.tab||tab;unid=u.unid||unid;snapQ=u.snapQ||snapQ}
+ if(u){view=u.view||view;if(['frente','lado','vara'].includes(view))view='topo';corPor=u.corPor||corPor;afastar=u.afastar??afastar;tab=u.tab||tab;unid=u.unid||unid;snapQ=u.snapQ||snapQ}
  $('#unid').value=unid;$('#passo').value=String(snapQ);
 }
 const M=id=>S.mod.find(m=>m.id===id)||{nome:'?',tipo:'spot',modos:{},peso:0,L:400,A:500,P:300,cor:'#999'};
@@ -711,12 +713,18 @@ function render(opt){        // opt = {W,H}: devolve o desenho como texto (quadr
   const w=Math.max((view==='lado'?m.P:m.L)/1000*s,16),d=Math.max((fr?m.A:m.P)/1000*s,m.tipo==='barra'?7:16);
   return{a,x:X(h),y:Y(v),w,d,dx:X(h),dy:Y(v)}});
  if(afastar){
-  const cl=[];
-  for(const p of pos){const c=cl.find(c=>Math.abs(c[0].x-p.x)<Math.max(c[0].w,p.w)*.6&&Math.abs(c[0].y-p.y)<Math.max(c[0].d,p.d)*.6);c?c.push(p):cl.push([p])}
+  const cl=[],lb=et().length*13;
+  for(const p of pos){const c=cl.find(c=>Math.abs(c[0].x-p.x)<Math.max(c[0].w,p.w)*.9&&Math.abs(c[0].y-p.y)<Math.max(c[0].d,p.d)*.9);c?c.push(p):cl.push([p])}
   for(const c of cl)if(c.length>1){
    c.sort((p,q)=>view==='topo'?q.a.z-p.a.z:view==='frente'?p.a.y-q.a.y:p.a.x-q.a.x);
-   let y=c[0].y;c.forEach((p,i)=>{if(i){y+=c[i-1].d/2+p.d/2+(et().length*13>p.d?et().length*13-p.d/2:10)+6;p.dy=y}});
+   let y=c[0].y;c.forEach((p,i)=>{if(i){y+=c[i-1].d/2+p.d/2+lb+16;p.dy=y}});
   }
+  // 2ª passada (dono 20/12): nenhum aparelho nem etiqueta (ID/DMX, à direita) em cima de outro: o de baixo desce
+  const bx=p=>{const lw=et(p.a).reduce((m,t)=>Math.max(m,String(t).length),0)*6.3+12;return[p.dx-p.w/2-4,p.dx+p.w/2+lw,Math.max(p.d,lb)]};
+  const ord=[...pos].sort((p,q)=>p.dy-q.dy||p.dx-q.dx);
+  for(let r=0;r<6;r++){let mexeu=false;for(let i=0;i<ord.length;i++)for(let j=0;j<i;j++){const p=ord[i],q=ord[j],A=bx(p),B=bx(q);
+   if(A[0]<B[1]&&B[0]<A[1]&&p.dy>=q.dy){const oy=(A[2]+B[2])/2+6-(p.dy-q.dy);if(oy>0){p.dy+=oy;mexeu=true}}}
+   if(!mexeu)break;ord.sort((p,q)=>p.dy-q.dy||p.dx-q.dx)}
  }
  posTela={};
  if(cotasAp&&view!=='vara'){        // espaçamento eixo a eixo: aparelhos na mesma linha (e na mesma coluna)
@@ -779,7 +787,7 @@ $('#lst').addEventListener('dblclick',e=>{const gh=e.target.closest('.gh');if(gh
 $('#lst').addEventListener('click',e=>{
  const g=e.target.closest('.gh');
  const iv=e.target.closest('[data-vr2]');if(iv){sel.clear();selA.clear();selO.clear();selE={id:iv.dataset.vr2,pc:null};focoSel3d();return tudo(1)}
- const io=e.target.closest('[data-oid]');if(io&&!e.target.closest('[data-seta]')){const id=io.dataset.oid;if(e.ctrlKey||e.metaKey){selO.has(id)?selO.delete(id):selO.add(id)}else selO=new Set([id]);sel.clear();selA.clear();selE=null;if(!$('#eObj').checked)$('#eObj').checked=true;focoSel3d();return tudo(1)}
+ const io=e.target.closest('[data-oid]');if(io&&!e.target.closest('[data-seta]')){const id=io.dataset.oid;if(e.ctrlKey||e.metaKey){trocaO(id)}else selO=new Set([id]);sel.clear();selA.clear();selE=null;if(!$('#eObj').checked)$('#eObj').checked=true;focoSel3d();return tudo(1)}
  const go=e.target.closest('[data-go]');if(go&&!e.target.closest('[data-seta]')){selO=new Set(S.obj.filter(o=>o.tipo===go.dataset.go).map(o=>o.id));sel.clear();selA.clear();selE=null;if(!$('#eObj').checked)$('#eObj').checked=true;return tudo(1)}
  if(e.target.closest('[data-seta]')){const k=e.target.closest('[data-seta]').dataset.seta;LF.has(k)?LF.delete(k):LF.add(k);try{localStorage.setItem('planta.lstFecha',JSON.stringify([...LF]))}catch(_){}return lista()}
  if(g){const k=g.dataset.g;const ids=ordem(S.ap.filter(a=>(corPor==='grupo'?a.grp:a.mod)===k)).map(a=>a.id);if(!(e.ctrlKey||e.metaKey))sel.clear();ids.forEach(i=>sel.add(i));tudo(1);return}
@@ -1087,7 +1095,7 @@ svg.addEventListener('pointerdown',e=>{
  if(an){if(e.ctrlKey||e.metaKey||e.shiftKey){selA.has(an)?selA.delete(an):selA.add(an)}else if(!selA.has(an)){selA=new Set([an]);sel.clear();selO.clear();selE=null}
   drag={t:'an',x:e.clientX,y:e.clientY,st:S.anot.filter(n=>selA.has(n.id)).map(n=>({n,p1:[...n.p1],p2:n.p2?[...n.p2]:null})),mv:false};tudo(1);return}
  const go=e.target.closest('[data-ob]'),oid=go?.dataset.ob;
- if(oid){if(e.ctrlKey||e.metaKey||e.shiftKey){selO.has(oid)?selO.delete(oid):selO.add(oid)}else if(!selO.has(oid)){selO=new Set([oid]);sel.clear();selA.clear();selE=null}
+ if(oid){if(e.ctrlKey||e.metaKey||e.shiftKey){trocaO(oid)}else if(!selO.has(oid)){selO=new Set([oid]);sel.clear();selA.clear();selE=null}
   drag={t:'ob',x:e.clientX,y:e.clientY,st:S.obj.filter(n=>selO.has(n.id)).map(n=>({n,o:[...n.o]})),mv:false};tudo(1);return}
  const g=e.target.closest('[data-id]'),id=g?.dataset.id;
  if(id){if(e.ctrlKey||e.metaKey||e.shiftKey){sel.has(id)?sel.delete(id):sel.add(id)}else if(!sel.has(id)){sel.clear();sel.add(id);selA.clear();selO.clear()}
@@ -1145,32 +1153,30 @@ svg.addEventListener('wheel',e=>{
 },{passive:false});
 const ro=new ResizeObserver(()=>render());ro.observe(svg);ro.observe($('#gl3'));
 {const cv=$('#gl3');let d3=null;
- cv.addEventListener('contextmenu',e=>{e.preventDefault();if(arrastou(e))return;
-  const r=cv.getBoundingClientRect(),W=r.width,H=r.height,VP=vp3(W,H),mx=e.clientX-r.left,my=e.clientY-r.top;
-  const tela=p=>{const v=[0,1,2,3].map(i=>VP[i]*p[0]+VP[4+i]*p[1]+VP[8+i]*p[2]+VP[12+i]);return v[3]>0?[(v[0]/v[3]+1)/2*W,(1-v[1]/v[3])/2*H]:null};
-  let best=null,bd=30,bo=null;S.ap.filter(visivel).forEach(a=>{const q=tela([a.x,a.y,a.z]);if(q){const dd=Math.hypot(q[0]-mx,q[1]-my);if(dd<bd){bd=dd;best=a.id}}});
-  if($('#eObj').checked)S.obj.forEach(o=>{if(o.tipo==='caixa')return;const dd=distObj3d(o,tela,mx,my);if(dd<bd){bd=dd;bo=o.id;best=null}});
-  let bv=null;S.est.filter(real).forEach(v=>{const dd=distSeg(tela([v.x1,v.y,v.z]),tela([v.x2,v.y,v.z]),mx,my);if(dd<bd){bd=dd;bv=v.id;bo=null;best=null}});
-  if(bv){sel.clear();selA.clear();selO.clear();selE={id:bv,pc:null};tudo(1);return menuVara(e.clientX,e.clientY)}
-  if(bo){if(!selO.has(bo))selO=new Set([bo]);sel.clear();selA.clear();selE=null;tudo(1);return menuObjetos(e.clientX,e.clientY)}
-  if(best&&!sel.has(best)){sel.clear();sel.add(best);selA.clear();selO.clear();selE=null;tudo(1)}
-  if(best||sel.size)menuAparelhos(e.clientX,e.clientY);else if(selO.size)menuObjetos(e.clientX,e.clientY)});
- cv.addEventListener('pointerdown',e=>{if(e.button===2)dirDown={x:e.clientX,y:e.clientY};girando3d=e.button===0&&!e.shiftKey&&!espaco;cv.setPointerCapture(e.pointerId);d3={x:e.clientX,y:e.clientY,pan:e.button!==0||e.shiftKey||espaco,yaw:c3.yaw,pit:c3.pit,t:[...c3.t]};cv.style.cursor='grabbing'});
+ const pegar=(e,W,H)=>{const r=cv.getBoundingClientRect();return pick3d(e.clientX-r.left,e.clientY-r.top,r.width,r.height)};
+ cv.addEventListener('contextmenu',e=>{e.preventDefault();if(arrastou(e))return;const b=pegar(e);
+  if(b&&b.t==='e'){sel.clear();selA.clear();selO.clear();selE={id:b.id,pc:null};tudo(1);return menuVara(e.clientX,e.clientY)}
+  if(b&&b.t==='o'){if(!selO.has(b.id))selO=new Set([b.id]);sel.clear();selA.clear();selE=null;tudo(1);return menuObjetos(e.clientX,e.clientY)}
+  if(b&&!sel.has(b.id)){sel.clear();sel.add(b.id);selA.clear();selO.clear();selE=null;tudo(1)}
+  if(b||sel.size)menuAparelhos(e.clientX,e.clientY);else if(selO.size)menuObjetos(e.clientX,e.clientY)});
+ cv.addEventListener('pointerdown',e=>{if(e.button===2)dirDown={x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId);
+  d3={x:e.clientX,y:e.clientY,pan:e.button!==0||e.shiftKey||espaco,yaw:c3.yaw,pit:c3.pit,t:[...c3.t],mov:false};
+  if(!d3.pan){const b=pegar(e);d3.piv=b?centro3d(b):null}});        // segurou em cima de um objeto = gira em volta dele
  cv.addEventListener('pointermove',e=>{if(!d3)return;const dx=e.clientX-d3.x,dy=e.clientY-d3.y;
+  if(!d3.mov){if(Math.hypot(dx,dy)<4)return;d3.mov=true;cv.style.cursor=d3.pan?'move':'grabbing';if(!d3.pan){girando3d=true;piv3=d3.piv;if(visBt!=='3d')marcaVis('3d')}}
   if(d3.pan){const k=c3.d*.0016,sx=-Math.sin(c3.yaw),cx=Math.cos(c3.yaw);       // mover a vista no plano da tela
    const up=[-Math.sin(c3.pit)*Math.cos(c3.yaw),-Math.sin(c3.pit)*Math.sin(c3.yaw),Math.cos(c3.pit)];
    c3.t=[0,1,2].map(i=>d3.t[i]-dx*k*[sx,cx,0][i]+dy*k*up[i])}
-  else{c3.yaw=d3.yaw-dx*.007;c3.pit=Math.max(-1.45,Math.min(1.45,d3.pit+dy*.007))}render()});
- cv.addEventListener('pointerup',e=>{const d=d3;d3=null;cv.style.cursor='';if(girando3d){girando3d=false;render()}
-  if(!d||d.pan||Math.hypot(e.clientX-d.x,e.clientY-d.y)>4)return;
-  // clique sem arrastar = seleciona o aparelho/objeto mais perto do clique
-  const r=cv.getBoundingClientRect(),W=r.width,H=r.height,VP=vp3(W,H),mx=e.clientX-r.left,my=e.clientY-r.top;
-  const tela=p=>{const v=[0,1,2,3].map(i=>VP[i]*p[0]+VP[4+i]*p[1]+VP[8+i]*p[2]+VP[12+i]);return v[3]>0?[(v[0]/v[3]+1)/2*W,(1-v[1]/v[3])/2*H]:null};
-  let best=null,bd=30;
-  S.ap.filter(visivel).forEach(a=>{const q=tela([a.x,a.y,a.z]);if(q){const dd=Math.hypot(q[0]-mx,q[1]-my);if(dd<bd){bd=dd;best={t:'a',id:a.id}}}});
-  if($('#eObj').checked)S.obj.forEach(o=>{if(o.tipo==='caixa'&&!$('#eCen').checked)return;const dd=distObj3d(o,tela,mx,my)+(o.tipo==='caixa'?12:0);if(dd<bd){bd=dd;best={t:'o',id:o.id}}});
-  S.est.filter(real).forEach(v=>{const dd=distSeg(tela([v.x1,v.y,v.z]),tela([v.x2,v.y,v.z]),mx,my);if(dd<bd){bd=dd;best={t:'e',id:v.id}}});
-  if(!(e.ctrlKey||e.metaKey)){sel.clear();selA.clear();selO.clear();selE=null}if(best&&best.t==='e'){sel.clear();selO.clear();selE={id:best.id,pc:null}}else if(best){const s=best.t==='a'?sel:selO;(e.ctrlKey||e.metaKey)&&s.has(best.id)?s.delete(best.id):s.add(best.id)}if(best)focoSel3d();tudo(1)});
+  else{c3.yaw=d3.yaw-dx*.007;c3.pit=Math.max(-1.45,Math.min(1.45,d3.pit+dy*.007));if(d3.piv)c3.t=orbita(d3,c3.yaw,c3.pit)}render()});
+ cv.addEventListener('pointerup',e=>{const d=d3;d3=null;cv.style.cursor='';piv3=null;if(girando3d){girando3d=false;render()}
+  if(!d||d.pan||d.mov)return;
+  // clique sem arrastar = seleciona a superfície que está embaixo do mouse (a câmera NÃO se mexe; 👁 aproxima)
+  const best=pegar(e),ct=e.ctrlKey||e.metaKey;
+  if(!ct){sel.clear();selA.clear();selO.clear();selE=null}
+  if(best&&best.t==='e'){sel.clear();selO.clear();selE={id:best.id,pc:null}}
+  else if(best&&best.t==='o'){if(ct)trocaO(best.id);else selO.add(best.id)}
+  else if(best){ct&&sel.has(best.id)?sel.delete(best.id):sel.add(best.id)}
+  tudo(1)});
  cv.addEventListener('wheel',e=>{e.preventDefault();
   if(e.deltaY<0){   // aproximar: vai na direção do aparelho/objeto embaixo do mouse (senão da seleção)
    const r=cv.getBoundingClientRect(),W=r.width,H=r.height,VP=vp3(W,H),mx=e.clientX-r.left,my=e.clientY-r.top;
@@ -1191,13 +1197,15 @@ const ro=new ResizeObserver(()=>render());ro.observe(svg);ro.observe($('#gl3'));
 
 document.addEventListener('keyup',e=>{if(e.key===' '){espaco=false;svg.style.cursor=''}});
 function zoom(f){if(view==='3d'){c3.d=Math.max(.5,c3.d/f);return render()}const W=svg.clientWidth,H=svg.clientHeight;cam.s=Math.max(6,Math.min(400,cam.s*f));render()}
-$('#zIn').onclick=()=>zoom(1.25);$('#zOut').onclick=()=>zoom(.8);$('#zFit').onclick=()=>ajustar();
+$('#bZoomSel').onclick=zoomSel;$('#zIn').onclick=()=>zoom(1.25);$('#zOut').onclick=()=>zoom(.8);$('#zFit').onclick=()=>ajustar();
 document.addEventListener('keydown',e=>{
  if(cadAberto||e.target.closest?.('input,textarea,select'))return;
  const k=e.key.toLowerCase(),c=e.ctrlKey||e.metaKey;
  if(c&&k==='z'&&!e.shiftKey){e.preventDefault();desfazer()}
  else if(c&&(k==='y'||(k==='z'&&e.shiftKey))){e.preventDefault();refazer()}
  else if(c&&k==='d'){e.preventDefault();duplicar()}
+ else if(c&&k==='g'){e.preventDefault();e.shiftKey?desagrupar():agrupar()}
+ else if(!c&&k==='z'&&view==='3d'){zoomSel()}
  else if(c&&k==='a'){e.preventDefault();sel=new Set(S.ap.map(a=>a.id));selO.clear();tudo(1)}
  else if(k==='escape'){if(trP1){trP1=null;return render()}sel.clear();selA.clear();selO.clear();selE=null;tudo(1)}
  else if(k==='delete'||k==='backspace'){apagar()}
@@ -1206,7 +1214,7 @@ document.addEventListener('keydown',e=>{
  else if(k==='f'){ajustar()}
  else if(k===' '){e.preventDefault();espaco=true;svg.style.cursor='grab'}
  else if(k==='+'||k==='='){zoom(1.25)}else if(k==='-'||k==='_'){zoom(.8)}
- else if('12345'.includes(k)&&k){vista(['topo','frente','lado','vara','3d'][+k-1])}
+ else if('12345678'.includes(k)&&k){vista(['topo','esq','dir','fundo','dge','dgd','tfundo','3d'][+k-1])}
  else if(k.startsWith('arrow')&&(sel.size||selO.size||selA.size)&&view!=='3d'){e.preventDefault();marca();const q=e.shiftKey?.5:.05,d={arrowleft:[-q,0],arrowright:[q,0],arrowup:[0,q],arrowdown:[0,-q]}[k];
   S.ap.forEach(a=>{if(sel.has(a.id)){const p=proj(a);setProj(a,+(p[0]+d[0]).toFixed(2),+(p[1]+d[1]).toFixed(2))}});
   S.anot.forEach(n=>{if(selA.has(n.id)&&n.view===view){n.p1=[+(n.p1[0]+d[0]).toFixed(3),+(n.p1[1]+d[1]).toFixed(3)];if(n.p2)n.p2=[+(n.p2[0]+d[0]).toFixed(3),+(n.p2[1]+d[1]).toFixed(3)]}});
@@ -1228,7 +1236,7 @@ async function gdtfInfo(buf,chave){
 
     A:Math.round((bs&&yk?va(bs,'Height')+va(yk,'Height'):Math.max(0,...ms.map(m=>va(m,'Height'))))*1000),fab:[ft.getAttribute('Manufacturer'),ft.getAttribute('Name')].filter(Boolean).join(' ')};
    // modelo 3D real do aparelho (Base + Garfo + Corpo do GDTF): medidas saem da malha montada
-   try{const tt=await gdtfTris(g,dd);if(tt){const k='gdtf:'+chave,f32=new Float32Array(tt);geoSet(k,f32);const G0=GEO[k];r.geo=k;
+   try{GLBN=0;const tt=await gdtfTris(g,dd);r.glb=GLBN;if(tt){const k='gdtf:'+chave,f32=new Float32Array(tt);geoSet(k,f32);const G0=GEO[k];r.geo=k;
     r.L=Math.round((G0.hi[0]-G0.lo[0])*1000);r.P=Math.round((G0.hi[1]-G0.lo[1])*1000);r.A=Math.round((G0.hi[2]-G0.lo[2])*1000);r.real=1}}catch(e){}
  return r}
 // GDTF carregado à mão fica lembrado pelo nome do modelo: o próximo MVR com ele já vem em 3D real
@@ -1334,7 +1342,11 @@ function abrir(t,h,fn,ok,cancela){$('#mT').textContent=t;$('#mB').innerHTML=h;ok
 $('#mNo').onclick=()=>{$('#modal').style.display='none';okFn=null};
 $('#mOk').onclick=()=>{$('#modal').style.display='none';const f=okFn;okFn=null;if(f)f()};  // f pode abrir outra janela (com o OK dela)
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#modal').style.display='none'});
-function vista(v){view=v;document.querySelectorAll('#vistas button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));ajustar();salvar()}
+// vistas fixas (dono 20/12): Topo = 2D; as outras são câmeras 3D prontas (o público fica em -Y, o palco em +Y)
+const CAM3={esq:[Math.PI,.12],dir:[0,.12],fundo:[-Math.PI/2,.12],dge:[-Math.PI*3/4,.5],dgd:[-Math.PI/4,.5],tfundo:[-Math.PI/2,.95]};let visBt='topo';
+function marcaVis(b){visBt=b;document.querySelectorAll('#vistas button').forEach(x=>x.classList.toggle('on',x.dataset.v===b))}
+function vista(v){if(CAM3[v]){view='3d';[c3.yaw,c3.pit]=CAM3[v];marcaVis(v);const b=caixaCena();c3.t=[(b[0]+b[1])/2,(b[2]+b[3])/2,(b[4]+b[5])/2];c3.d=Math.max(6,Math.hypot(b[1]-b[0],b[3]-b[2],b[5]-b[4])*.8);render();salvar();return}
+ view=v;marcaVis(v);render();ajustar();salvar()}
 $('#vistas').onclick=e=>{const b=e.target.closest('button');if(b)vista(b.dataset.v)};
 $('#corpor').onclick=e=>{const b=e.target.closest('button');if(!b)return;corPor=b.dataset.c;tudo(1)};
 $('#bAf').onclick=()=>{afastar=!afastar;tudo(1)};
@@ -1343,6 +1355,7 @@ $('#bUndo').onclick=desfazer;$('#bRedo').onclick=refazer;$('#bFit').onclick=ajus
 $('#bEx').onclick=()=>abrir('Abrir o exemplo?','<p>A planta atual é trocada pelo exemplo. Dá para voltar com Desfazer.</p>',()=>{marca();inicio=false;PROJ={nome:'Exemplo',caminho:'',sujo:false};projUI();S=exemplo();sel.clear();selA.clear();selO.clear();selE=null;tudo();ajustar()});
 $('#bConf').onclick=()=>{tab='conf';abas()};
 function tudo(soVisual){
+ grpTodos();
  $('#boas').classList.toggle('on',inicio&&!S.ap.length&&!S.obj.length);
  conf=conferir();
  document.querySelectorAll('#corpor button').forEach(b=>b.classList.toggle('on',b.dataset.c===corPor));
@@ -1748,7 +1761,10 @@ function listaObjetos(){const ts=[...new Set(S.obj.filter(o=>o.tipo!=='caixa').m
 function menuObjetos(x,y){const lo=S.obj.filter(o=>selO.has(o.id));if(!lo.length)return;const it=[{t:lo.length===1?lo[0].nome:lo.length+' objetos selecionados'}];
  if(lo.some(o=>o.tipo==='truss')){it.push({r:'Box truss Q30 (desenho LIGHT)',f:()=>trocarTruss('Q30')},{r:'Box truss Q20 (desenho LIGHT)',f:()=>trocarTruss('Q20')});if(lo.some(o=>o.geoMVR))it.push({r:'Voltar ao desenho do MVR',f:()=>trocarTruss('mvr')})}
  it.push({r:'Centralizar e girar em volta (3D)',k:'F',f:()=>{if(view!=='3d')vista('3d');ajustar3d()}},'-',{r:'Sólido',f:()=>visSet('solido')},{r:'Transparente',f:()=>visSet('transp')},{r:'Ocultar',f:()=>visSet('oculto')});
- it.push('-',{r:'Duplicar',k:'Ctrl+D',f:duplicar},{r:'Apagar',k:'Delete',f:apagar});menuCtx(x,y,it)}
+ if(lo.length>1)it.push('-',{r:'Agrupar (um clique pega todos)',k:'Ctrl+G',f:agrupar});
+ if(lo.some(o=>o.gr))it.push(lo.length>1?'':'-',{r:'Desagrupar',k:'Ctrl+Shift+G',f:desagrupar});else if(lo.length===1&&lo[0].pn&&lo[0].pn.length>1)it.push('-',{r:'Desagrupar (separar as peças do MVR)',k:'Ctrl+Shift+G',f:desagrupar});
+ it.push({r:'Zoom no objeto (3D)',k:'Z',f:zoomSel});
+ it.push('-',{r:'Duplicar',k:'Ctrl+D',f:duplicar},{r:'Apagar',k:'Delete',f:apagar});menuCtx(x,y,it.filter(v=>v!==''))}
 function trocarTruss(pf){const lo=S.obj.filter(o=>selO.has(o.id)&&o.tipo==='truss');if(!lo.length)return;marca();
  lo.forEach(o=>{if(pf==='mvr'){if(o.geoMVR){o.geo=o.geoMVR;delete o.geoMVR;o.fonte='medida e desenho reais do MVR (Vectorworks)'}return}
   if(o.geo){o.geoMVR=o.geo;delete o.geo}const w=pf==='Q30'?.3:.2;o.W=w;o.H=w;o.perfil=pf;
@@ -1819,6 +1835,57 @@ function obsMarkup(it){const x=it.x,y=it.y,w=it.w,h=it.h,fs=(it.tam||9)*.3528,lh
   const ls=quebra((r.b?r.b+': ':'')+r.t);ls.forEach((t,i)=>{if(yy>fim){cortou=true;return}b+=`<text x="${x+6}" y="${yy}" font-size="${fs.toFixed(2)}" fill="#000">${i===0&&r.b?`<tspan font-weight="bold">${esc(t.slice(0,r.b.length+1))}</tspan>${esc(t.slice(r.b.length+1))}`:esc(t)}</text>`;yy+=lh})}
  if(cortou)b+=`<text x="${x+w-4}" y="${y+h-2}" text-anchor="end" font-size="${fs.toFixed(2)}" fill="#c62828">continua: aumente o quadro ou diminua a letra</text>`;
  return b}
+/* ---------- clique 3D pela superfície + zoom no objeto + grupos (dono 20/12) ---------- */
+function pick3d(mx,my,W,H){      // raio saindo do olho pelo pixel do mouse: acerta o triângulo mais perto
+ const e0=olho(),f=1/Math.tan(.4),a=W/H,nx=mx/W*2-1,ny=1-my/H*2;
+ const z=[0,1,2].map(i=>(e0[i]-c3.t[i])/c3.d);let x=[-z[1],z[0],0];const lx=Math.hypot(...x)||1;x=x.map(v=>v/lx);
+ const y=[z[1]*x[2]-z[2]*x[1],z[2]*x[0]-z[0]*x[2],z[0]*x[1]-z[1]*x[0]],D=[0,1,2].map(i=>x[i]*nx*a/f+y[i]*ny/f-z[i]);
+ let op=null,tr=null;
+ for(const it of cena3d()){const quem=it.oid?{t:'o',id:it.oid}:it.eid?{t:'e',id:it.eid}:it.id?{t:'a',id:it.id}:null;if(!quem)continue;
+  const G=GEO[it.k];if(!G)continue;const M=it.M,A=[[M[0],M[4],M[8]],[M[1],M[5],M[9]],[M[2],M[6],M[10]]];
+  const det=A[0][0]*(A[1][1]*A[2][2]-A[1][2]*A[2][1])-A[0][1]*(A[1][0]*A[2][2]-A[1][2]*A[2][0])+A[0][2]*(A[1][0]*A[2][1]-A[1][1]*A[2][0]);if(Math.abs(det)<1e-12)continue;
+  const I=[[(A[1][1]*A[2][2]-A[1][2]*A[2][1])/det,(A[0][2]*A[2][1]-A[0][1]*A[2][2])/det,(A[0][1]*A[1][2]-A[0][2]*A[1][1])/det],
+   [(A[1][2]*A[2][0]-A[1][0]*A[2][2])/det,(A[0][0]*A[2][2]-A[0][2]*A[2][0])/det,(A[0][2]*A[1][0]-A[0][0]*A[1][2])/det],
+   [(A[1][0]*A[2][1]-A[1][1]*A[2][0])/det,(A[0][1]*A[2][0]-A[0][0]*A[2][1])/det,(A[0][0]*A[1][1]-A[0][1]*A[1][0])/det]];
+  const w=[e0[0]-M[12],e0[1]-M[13],e0[2]-M[14]],o=I.map(r=>r[0]*w[0]+r[1]*w[1]+r[2]*w[2]),d=I.map(r=>r[0]*D[0]+r[1]*D[1]+r[2]*D[2]);
+  let t0=0,t1=1e9;for(let k=0;k<3;k++){const pad=Math.max(1e-4,(G.hi[k]-G.lo[k])*.01);if(Math.abs(d[k])<1e-12){if(o[k]<G.lo[k]-pad||o[k]>G.hi[k]+pad){t0=2e9;break}continue}
+   let p=(G.lo[k]-pad-o[k])/d[k],q=(G.hi[k]+pad-o[k])/d[k];if(p>q)[p,q]=[q,p];t0=Math.max(t0,p);t1=Math.min(t1,q);if(t0>t1)break}
+  if(t0>t1)continue;const ja=(it.cen||(it.a!=null&&it.a<1))?tr:op;if(ja&&t0>ja.t)continue;
+  const T=G.t;let bt=1e9;
+  for(let i=0;i<T.length;i+=9){const e1=[T[i+3]-T[i],T[i+4]-T[i+1],T[i+5]-T[i+2]],e2=[T[i+6]-T[i],T[i+7]-T[i+1],T[i+8]-T[i+2]];
+   const p=[d[1]*e2[2]-d[2]*e2[1],d[2]*e2[0]-d[0]*e2[2],d[0]*e2[1]-d[1]*e2[0]],dt=e1[0]*p[0]+e1[1]*p[1]+e1[2]*p[2];if(Math.abs(dt)<1e-14)continue;
+   const iv=1/dt,s0=[o[0]-T[i],o[1]-T[i+1],o[2]-T[i+2]],u=(s0[0]*p[0]+s0[1]*p[1]+s0[2]*p[2])*iv;if(u<0||u>1)continue;
+   const q=[s0[1]*e1[2]-s0[2]*e1[1],s0[2]*e1[0]-s0[0]*e1[2],s0[0]*e1[1]-s0[1]*e1[0]],v=(d[0]*q[0]+d[1]*q[1]+d[2]*q[2])*iv;if(v<0||u+v>1)continue;
+   const tt=(e2[0]*q[0]+e2[1]*q[1]+e2[2]*q[2])*iv;if(tt>1e-4&&tt<bt)bt=tt}
+  if(bt<1e9){const h={...quem,t:bt,k:quem.t};if(it.cen||(it.a!=null&&it.a<1)){if(!tr||bt<tr.t)tr=h}else if(!op||bt<op.t)op=h}}
+ let b=op||tr;
+ // aparelho pequeno: perto do mouse (14 px) e na frente do que o raio acertou também vale
+ const VP=vp3(W,H),tela=p=>{const v=[0,1,2,3].map(i=>VP[i]*p[0]+VP[4+i]*p[1]+VP[8+i]*p[2]+VP[12+i]);return v[3]>0?[(v[0]/v[3]+1)/2*W,(1-v[1]/v[3])/2*H]:null};
+ if(!b||b.k!=='a'){let ba=null,bd=14;S.ap.filter(visivel).forEach(ap=>{const q=tela([ap.x,ap.y,ap.z]);if(q){const dd=Math.hypot(q[0]-mx,q[1]-my);if(dd<bd){const dist=Math.hypot(ap.x-e0[0],ap.y-e0[1],ap.z-e0[2]);if(!b||dist<b.t+.3){bd=dd;ba={t:'a',id:ap.id}}}}});if(ba)return ba}
+ return b?{t:b.k,id:b.id}:null}
+function centro3d(b){if(b.t==='a'){const a=S.ap.find(x=>x.id===b.id);return a?[a.x,a.y,a.z]:null}
+ if(b.t==='o'){const o=S.obj.find(x=>x.id===b.id);return o?[...o.o]:null}
+ const e=S.est.find(x=>x.id===b.id);return e?[(e.x1+e.x2)/2,e.y,e.z]:null}
+function orbita(d,yaw,pit){        // gira olho e alvo juntos em volta do ponto travado: a vista não pula
+ const P=d.piv,dir=(y,p)=>[Math.cos(p)*Math.cos(y),Math.cos(p)*Math.sin(y),Math.sin(p)],rod=(v,k,a)=>{const c=Math.cos(a),s=Math.sin(a),kv=k[0]*v[0]+k[1]*v[1]+k[2]*v[2],x=[k[1]*v[2]-k[2]*v[1],k[2]*v[0]-k[0]*v[2],k[0]*v[1]-k[1]*v[0]];return[0,1,2].map(i=>v[i]*c+x[i]*s+k[i]*kv*(1-c))};
+ let v=[0,1,2].map(i=>d.t[i]-P[i]);const dp=pit-d.pit;
+ if(Math.abs(dp)>1e-9){const z0=dir(d.yaw,d.pit),z1=dir(d.yaw,pit),k=[z0[1]*z1[2]-z0[2]*z1[1],z0[2]*z1[0]-z0[0]*z1[2],z0[0]*z1[1]-z0[1]*z1[0]],l=Math.hypot(...k);if(l>1e-12)v=rod(v,k.map(q=>q/l),Math.abs(dp))}
+ v=rod(v,[0,0,1],yaw-d.yaw);return[0,1,2].map(i=>P[i]+v[i])}
+function zoomSel(){        // 👁 zoom no objeto: o que está selecionado fica perto e no centro da tela
+ if(view!=='3d')vista('3d');const ps=[],add=(c,r)=>{ps.push(c.map(v=>v-r),c.map(v=>v+r))};
+ S.ap.filter(a=>sel.has(a.id)).forEach(a=>{const m=M(a.mod);add([a.x,a.y,a.z],Math.max(m.L||0,m.P||0,m.A||0)/2000||.3)});
+ S.obj.filter(o=>selO.has(o.id)).forEach(o=>{if(o.tipo==='truss'){add(pontaObj(o,-1),.3);add(pontaObj(o,1),.3)}else add(o.o,Math.max(o.L||.3,o.W||.3,o.H||.3)/2)});
+ const ve=selE&&S.est.find(e=>e.id===selE.id);if(ve){add([ve.x1,ve.y,ve.z],.3);add([ve.x2,ve.y,ve.z],.3)}
+ if(!ps.length)return aviso('Clique num aparelho ou objeto primeiro; depois no 👁.');
+ const lo=[0,1,2].map(i=>Math.min(...ps.map(p=>p[i]))),hi=[0,1,2].map(i=>Math.max(...ps.map(p=>p[i])));
+ c3.t=lo.map((v,i)=>(v+hi[i])/2);c3.d=Math.max(2.2,Math.hypot(hi[0]-lo[0],hi[1]-lo[1],hi[2]-lo[2])*2.6);render()}
+// grupo: objetos com o mesmo "gr" são clicados juntos (como no Vectorworks). Ctrl+G agrupa, Ctrl+Shift+G desfaz.
+function grpTodos(){const gs=new Set();for(const id of selO){const o=S.obj.find(x=>x.id===id);if(o&&o.gr)gs.add(o.gr)}if(gs.size)S.obj.forEach(x=>{if(x.gr&&gs.has(x.gr))selO.add(x.id)})}
+function trocaO(id){const o=S.obj.find(x=>x.id===id),ids=o&&o.gr?S.obj.filter(x=>x.gr===o.gr).map(x=>x.id):[id];if(selO.has(id))ids.forEach(i=>selO.delete(i));else ids.forEach(i=>selO.add(i))}
+function agrupar(){const lo=S.obj.filter(o=>selO.has(o.id));if(lo.length<2)return aviso('Selecione 2 ou mais objetos (Ctrl+clique ou caixa de seleção no Topo) e depois Ctrl+G.');
+ marca();const g='G'+Date.now();lo.forEach(o=>o.gr=g);tudo();aviso(lo.length+' objetos agrupados: um clique pega todos')}
+function desagrupar(){const lo=S.obj.filter(o=>selO.has(o.id));if(lo.some(o=>o.gr)){marca();lo.forEach(o=>delete o.gr);tudo();return aviso('Grupo desfeito: cada peça seleciona sozinha')}
+ if(lo.length===1&&lo[0].pn&&lo[0].pn.length>1)return separar(lo[0]);aviso('Não há grupo para desfazer aqui.')}
 /* ---------- Carregar GDTF num modelo (dono 19/12) ---------- */
 const GDTF_SITE='https://gdtf-share.com/share.php?v=gdtf';
 async function buscarGDTF(mid){const m=S.mod.find(x=>x.id===mid);if(!m)return;const nome=m.nome.replace(/\s*\(.*?\)\s*/g,' ').trim();
@@ -1833,12 +1900,15 @@ function carregarGDTF(mid){
 async function usarGDTF(mid,f){{const m=S.mod.find(x=>x.id===mid);if(!m)return;
   try{if(!window.JSZip)throw new Error('o leitor de zip não carregou');abrir('Lendo o GDTF…',`<p>${esc(f.name)}</p>`);
    const r=await gdtfInfo(await f.arrayBuffer(),f.name);if(!r)throw new Error('o arquivo não parece uma ficha GDTF (falta description.xml)');
+   let ruim='';if(r.geo){const mx=Math.max(r.L,r.P,r.A),cat=Math.max(m.L||0,m.P||0,m.A||0);     // GDTF ruim (dono 20/12): quadradinho, foto, medida errada
+    if(mx<80)ruim=`o desenho 3D dele tem só ${mx} mm (vira um quadradinho)`;else if(cat>150&&mx<cat*.4)ruim=`o desenho 3D tem ${mx} mm e o aparelho tem ${cat} mm`;else if(!r.glb)r.caixas=1}
+   if(ruim){delete r.geo;r.real=0;r.L=m.L;r.P=m.P;r.A=m.A}
    marca();if(r.geo){m.geo=r.geo;m.L=r.L;m.P=r.P;m.A=r.A}
    if(Object.keys(r.modos).length)m.modos={...r.modos};if(r.peso)m.peso=r.peso;m.conf=r.real?0:1;
-   m.fonte=r.real?`Modelo 3D real do GDTF carregado no LIGHT (${f.name}${r.fab?' · '+r.fab:''}).`:`GDTF carregado (${f.name}) sem desenho 3D: modos${r.peso?' e peso':''}. Medidas: conferir.`;
+   m.fonte=r.real?`Modelo 3D real do GDTF carregado no LIGHT (${f.name}${r.fab?' · '+r.fab:''}).`:`GDTF carregado (${f.name}) ${ruim?'com desenho 3D ruim (não usado)':'sem desenho 3D'}: modos${r.peso?' e peso':''}. Medidas: conferir.`;
    const mem=GMEM();mem[m.nome]={...r,arq:f.name};try{localStorage.setItem('planta.gdtfs',JSON.stringify(mem))}catch(e){}
    tudo();const n=S.ap.filter(a=>a.mod===mid).length;
-   abrir('GDTF carregado',`<p><b>${esc(m.nome)}</b>: ${r.real?'desenho 3D real':'sem desenho 3D na ficha'}${Object.keys(r.modos).length?', '+Object.keys(r.modos).length+' modos':''}${r.peso?', '+String(r.peso).replace('.',',')+' kg':''}. Vale para os ${n} aparelhos deste modelo.</p><p class="mu">Fica lembrado: no próximo MVR com este modelo o LIGHT já usa esta ficha.</p>`)
+   abrir(ruim?'GDTF com desenho ruim':'GDTF carregado',`${ruim?`<p style="color:#ffb020"><b>⚠ Este GDTF não serve para o 3D:</b> ${ruim}. Não usei o desenho: o aparelho continua como estava (só peguei modos e peso). Procure outra ficha, de preferência a do fabricante (no GDTF Share aparece "Manufacturer").</p>`:r.caixas?'<p class="mu">Esta ficha não tem o desenho do fabricante: o 3D é feito de caixas simples nas medidas certas.</p>':!r.real?'<p class="mu">Esta ficha não tem desenho 3D (às vezes só tem foto). O aparelho continua como estava.</p>':''}<p><b>${esc(m.nome)}</b>: ${r.real?'desenho 3D real':'sem desenho 3D novo'}${Object.keys(r.modos).length?', '+Object.keys(r.modos).length+' modos':''}${r.peso?', '+String(r.peso).replace('.',',')+' kg':''}. Vale para os ${n} aparelhos deste modelo.</p><p class="mu">Fica lembrado: no próximo MVR com este modelo o LIGHT já usa esta ficha.</p>`)
   }catch(err){abrir('Não deu para ler o GDTF',`<p>${esc(err.message||String(err))}</p>`)}}}
 
 /* ---------- Projeto em arquivo (.lightplanta = zip: projeto.json + desenhos 3D + imagens) ---------- */
