@@ -225,6 +225,26 @@ h2 { font-size: clamp(26px, 4vw, 40px); letter-spacing: -1px; line-height: 1.15;
 .plano li::before { content: "✓"; color: var(--verde); font-weight: 800; flex: none; }
 .plano li.lim::before { content: "•"; color: var(--suave); }
 .plano li.lim { color: var(--suave); }
+.plano li.aviso { color: #fbbf24; font-weight: 700; background: rgba(251, 191, 36, .10); border-left: 3px solid #fbbf24; padding: 6px 10px; border-radius: 4px; }
+.plano li.aviso::before { content: "⚠"; color: #fbbf24; }
+.promo { max-width: 900px; margin: 30px auto 0; text-align: left; border: 1px solid rgba(255, 204, 0, .55); border-radius: 20px; padding: 26px 30px;
+  background: linear-gradient(135deg, rgba(255, 204, 0, .12), var(--cartao) 60%); }
+.promo-rot { color: var(--ambar); font-weight: 800; font-size: 13px; letter-spacing: .08em; }
+.promo-preco { display: flex; align-items: baseline; gap: 8px; margin-top: 10px; }
+.promo-preco b { font-size: 46px; letter-spacing: -1.5px; }
+.promo-preco span { color: var(--suave); }
+.promo-preco s { color: var(--suave); font-size: 18px; margin-left: 6px; }
+.promo-nota { color: var(--suave); font-size: 14px; }
+.promo-vagas { margin-top: 18px; font-size: 17px; }
+.promo-vagas b { color: var(--ambar); font-size: 22px; }
+.promo-barra { height: 8px; background: var(--fundo2); border-radius: 6px; overflow: hidden; margin-top: 8px; }
+.promo-barra i { display: block; height: 100%; background: var(--ambar); transition: width .6s; }
+.promo-tag { color: #cfd5de; font-size: 15px; margin-top: 14px; }
+.promo-termos { margin-top: 14px; }
+.promo-termos summary { cursor: pointer; color: var(--ambar); font-weight: 700; font-size: 15px; }
+.promo-termos ol { margin: 12px 0 0 20px; display: grid; gap: 8px; font-size: 16px; color: #cfd5de; }
+.promo-termos li.forte { color: var(--texto); font-weight: 700; background: rgba(255, 204, 0, .10); border-left: 3px solid var(--ambar); padding: 6px 10px; border-radius: 4px; }
+.promo.esgotada .promo-vagas::after { content: " · vagas esgotadas nesta campanha"; color: var(--suave); font-size: 14px; }
 .plano .btn { width: 100%; }
 .pagamento { color: var(--suave); font-size: 13px; text-align: center; margin-top: 18px; }
 @media (max-width: 760px) { .planos { grid-template-columns: 1fr; } }
@@ -269,7 +289,7 @@ footer .redes a:hover { color: var(--texto); }
   background: #0b0d11; box-shadow: 0 30px 80px rgba(0, 0, 0, .55); }
 .car-trilho { display: flex; transition: transform .7s cubic-bezier(.65, 0, .35, 1); touch-action: pan-y; }
 .car-trilho figure { flex: 0 0 100%; position: relative; }
-.car-trilho img { width: 100%; height: auto; aspect-ratio: 1280 / 796; object-fit: cover; }
+.car-trilho img { width: 100%; height: auto; aspect-ratio: 1280 / 671; object-fit: cover; object-position: top; }
 .car-trilho figcaption { position: absolute; left: 16px; bottom: 16px; display: flex; align-items: center; gap: 10px;
   background: rgba(7, 8, 10, .82); backdrop-filter: blur(8px); border: 1px solid rgba(255, 204, 0, .35); border-radius: 12px;
   padding: 9px 16px 9px 9px; font-weight: 700; font-size: clamp(13px, 2vw, 16px); text-align: left; }
@@ -289,6 +309,49 @@ footer .redes a:hover { color: var(--texto); }
 .logo-led canvas { width: 100%; height: auto; display: block; aspect-ratio: 900 / 330; }
 .logo-led .sub { font-weight: 300; letter-spacing: .55em; font-size: clamp(14px, 2.6vw, 24px); color: #dfe9f3;
   margin-top: -2%; padding-left: .55em; text-shadow: 0 0 18px rgba(140, 200, 255, .45); }
+
+/* ---------- herói: tela da sequência ---------- */
+.seqfig { margin: 46px auto 0; max-width: 440px; }
+.seqfig img { width: 100%; height: auto; display: block; border-radius: 14px; border: 1px solid rgba(255, 204, 0, .35);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, .6), 0 0 60px rgba(255, 204, 0, .08); }
+.seqfig figcaption { color: var(--suave); font-size: 14px; margin-top: 12px; }
+.titulo-grande { font-size: clamp(34px, 5.4vw, 56px); }
+.centro .lead { margin-left: auto; margin-right: auto; }
+
+/* ---------- simulador: telas reais em quadro + custos fixos ---------- */
+.sim-tela.quadro { height: 660px; padding: 0; overflow: hidden; }
+.sim-tela.quadro iframe { width: 100%; height: 100%; border: 0; display: block; background: #0b0e14; }
+.planta-reserva { height: 100%; overflow: auto; padding: 14px; text-align: center; color: var(--suave); }
+.planta-reserva img { width: 100%; height: auto; border-radius: 10px; }
+.cf { height: 100%; overflow: auto; padding: 16px; background: #0f1012; font-size: 13.5px; }
+.cf-cab { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.cf-cab b { color: var(--ambar); font-size: 17px; letter-spacing: .5px; margin-right: auto; }
+.cf-cab span { background: var(--ambar); color: #111; font-weight: 700; font-size: 11px; border-radius: 4px; padding: 3px 8px; }
+.cf-cab button, .cf .ac button { background: #1a1b1f; border: 1px solid #34373e; color: #cfd3da; border-radius: 6px; padding: 5px 10px; cursor: pointer; font: inherit; font-size: 12px; }
+.cf-cab button { background: var(--ambar); color: #111; border-color: var(--ambar); font-weight: 700; }
+.cf-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.cf-cards div { background: #16171a; border: 1px solid #2a2c31; border-radius: 10px; padding: 12px; }
+.cf-cards small { display: block; color: #8b9099; font-size: 10.5px; letter-spacing: .5px; }
+.cf-cards b { font-size: 18px; } .cf-cards .v { color: #ff5a52; } .cf-cards .g { color: #2fd07a; } .cf-cards .a { color: var(--ambar); }
+.cf-cards i { display: block; font-style: normal; color: #8b9099; font-size: 11px; }
+.cf-prog { background: #16171a; border: 1px solid #2a2c31; border-radius: 10px; padding: 12px; margin: 10px 0; position: relative; }
+.cf-prog small { color: #8b9099; font-size: 10.5px; } .cf-prog em { position: absolute; right: 12px; top: 10px; font-style: normal; color: var(--ambar); font-weight: 700; }
+.cf-prog div { height: 8px; background: #26282d; border-radius: 9px; margin-top: 10px; overflow: hidden; }
+.cf-prog i { display: block; height: 100%; background: linear-gradient(90deg, #f5b400, #ffcc00); transition: width .4s; }
+.cf-tab { overflow-x: auto; }
+.cf table { width: 100%; border-collapse: collapse; min-width: 720px; }
+.cf th { color: var(--ambar); font-size: 11px; text-align: left; padding: 8px; border-bottom: 2px solid var(--ambar); }
+.cf td { padding: 9px 8px; border-bottom: 1px solid #23252a; vertical-align: middle; }
+.cf td small { display: block; color: #2fd07a; font-size: 11px; }
+.cf .cat { border: 1px solid #3a6fd8; color: #7fb0ff; border-radius: 4px; font-size: 10.5px; font-weight: 700; padding: 2px 7px; }
+.cf .val button { background: none; border: 0; color: #ff5a52; font: inherit; font-weight: 700; cursor: pointer; padding: 0; }
+.cf .val button:hover { text-decoration: underline; }
+.cf .st { font-size: 10.5px; font-weight: 700; border-radius: 4px; padding: 3px 8px; }
+.cf .st.pg { color: #2fd07a; background: rgba(47, 208, 122, .12); border: 1px solid rgba(47, 208, 122, .4); }
+.cf .st.pd { color: #111; background: var(--ambar); }
+.cf .ac { white-space: nowrap; } .cf .ac button { margin-right: 4px; }
+.cf-nota { color: #8b9099; font-size: 12.5px; margin-top: 10px; }
+@media (max-width: 640px) { .sim-tela.quadro { height: 600px; } .cf-cards { grid-template-columns: repeat(2, 1fr); } }
 
 /* ---------- simulador ---------- */
 .sim { margin-top: 36px; text-align: left; }
@@ -469,19 +532,17 @@ footer .redes a:hover { color: var(--texto); }
       </div>
       <div class="selo"><i></i> Para operadores de grandMA2 · onPC e console</div>
       <h1>Menos tempo programando.<br><em>Mais tempo criando luz.</em></h1>
-      <p class="sub">O LIGHT faz por você o trabalho repetitivo da grandMA2 — presets, cues, fades, delays — a partir de frases simples em português. E ainda acha a fixture certa pela sequência de canais DMX.</p>
+      <p class="sub">O LIGHT faz por você o trabalho repetitivo da grandMA2, com um sistema de automação que transforma milhares de linhas de comando da MA2 em poucos cliques.</p>
       <div class="acoes">
         <a href="#baixar" class="btn btn-ambar" data-baixar>⬇ Baixar grátis para Windows</a>
         <a href="#planos" class="btn btn-linha">Ver planos</a>
       </div>
       <p class="nota">Plano gratuito de verdade · sem cartão para começar</p>
 
-      <div class="demo surge" aria-label="Exemplo de uso do LIGHT">
-        <div class="janela">
-          <div class="tit"><b></b><b></b><b></b><span class="mono">LIGHT · conectado na grandMA2</span></div>
-          <div class="corpo" id="demo"></div>
-        </div>
-      </div>
+      <figure class="seqfig surge">
+        <img src="telas/00_sequencia.webp" alt="Manual de automação do LIGHT: as etapas do show base ao show pronto, cada uma com um botão COMEÇAR" width="605" height="854">
+        <figcaption>Do show base do evento ao show pronto: cada etapa é um clique em <b>COMEÇAR</b>.</figcaption>
+      </figure>
     </div>
   </div>
 
@@ -490,11 +551,11 @@ footer .redes a:hover { color: var(--texto); }
     <div class="miolo centro surge">
       <div class="rotulo">A real do show-prep</div>
       <h2>Você não virou iluminador para digitar comando.</h2>
-      <p class="lead">Montar presets um por um, gravar cue por cue, caçar o arquivo da fixture na internet na véspera do evento. O LIGHT tira esse peso das suas costas.</p>
+      <p class="lead">Montar presets um por um, gravar cue por cue, caçar o patch do aparelho na internet no dia do evento. O LIGHT faz tudo isso por você.</p>
       <div class="dor">
-        <div><b>11 presets</b><p>"dimmer de 0 até 100 de 10 em 10" — uma frase, o LIGHT grava todos no pool.</p></div>
-        <div><b>+29 mil</b><p>fixtures na biblioteca para buscar pela sequência de canais ou pelo nome.</p></div>
-        <div><b>Português</b><p>Fale como você fala no palco. O LIGHT traduz para a sintaxe da mesa.</p></div>
+        <div><b>11 presets</b><p>criados em poucos segundos.</p></div>
+        <div><b>+29 mil</b><p>patches de aparelhos disponíveis na biblioteca do LIGHT.</p></div>
+        <div><b>1 clique</b><p>Automação no LIGHT: milhares de comandos viram 1 clique na tela.</p></div>
       </div>
     </div>
   </section>
@@ -502,43 +563,55 @@ footer .redes a:hover { color: var(--texto); }
   <!-- ======================= RECURSOS ======================= -->
   <section id="recursos" style="padding-top:20px">
     <div class="miolo">
-      <div class="surge">
-        <div class="rotulo">O que o LIGHT faz</div>
-        <h2>Tudo o que um operador precisa,<br>num assistente só.</h2>
+      <div class="surge centro">
+        <h2 class="titulo-grande">O que o LIGHT faz</h2>
+        <p class="lead">O LIGHT te ajuda a preparar e organizar toda a sua mesa em um evento social, corporativo, show ou igreja, com cliques direto na tela.</p>
       </div>
       <div class="grade">
-        <div class="card grande surge">
-          <div class="ic">⚡</div>
-          <h3>Automação da grandMA2</h3>
-          <p>Presets de cor, dimmer, beam, posição, focus e gobo. Cues com fade e delay. Você descreve, o LIGHT manda para a mesa pela rede (Telnet) — sem decorar sintaxe.</p>
-        </div>
-        <div class="card grande azul surge">
-          <span class="tag">DIFERENCIAL</span>
-          <div class="ic">🔎</div>
-          <h3>Ache a fixture pelos canais DMX</h3>
-          <p>Sabe a ordem dos canais mas não o modelo? Digite a sequência e o LIGHT encontra. Baixe o arquivo e leve no pendrive para a mesa.</p>
-          <div class="canais mono"><span class="sim">Dimmer</span><span class="sim">Shutter</span><span class="sim">Pan</span><span class="sim">Tilt</span><span>Color</span><span>Gobo</span><span>…</span></div>
-        </div>
-        <div class="card grande surge" style="grid-column: span 6">
-          <span class="tag">NOVO · FULL</span>
-          <div class="ic">🎵</div>
-          <h3>Timecode LIGHT: show com música, sem sofrimento</h3>
-          <p>Abra a música, marque no gráfico onde cada cue entra e mande para a MA: sequência, cues e Timecode prontos. O LIGHT gera o WAV com o LTC para o maestro e, no show, um medidor confere o sinal e avisa antes de dar problema. A lista acompanha a música e mostra a última cue que entrou. Vários projetos sem um atropelar o outro, duplicar projeto, renomear direto na MA e seleção como no Windows (Ctrl+clique, botão direito, Ctrl+C/V).</p>
-        </div>
         <div class="card media surge">
-          <div class="ic">💬</div>
-          <h3>Modo Conversa</h3>
-          <p>Dúvida de MA2 no meio da montagem? Pergunte em português. Respostas baseadas em procedimentos testados na mesa — sem inventar comando.</p>
+          <div class="ic">⚡</div>
+          <h3>Automação</h3>
+          <p>O LIGHT transforma milhares de comandos da grandMA2 em botões clicáveis.</p>
         </div>
         <div class="card media azul surge">
-          <div class="ic">💰</div>
-          <h3>Financeiro do iluminador</h3>
-          <p>Cachês, gastos e agenda num lugar só. Anote pelo WhatsApp: "Light, gastei 20 no uber".</p>
+          <span class="tag">DIFERENCIAL</span>
+          <div class="ic">🔎</div>
+          <h3>Busca de patch de aparelhos</h3>
+          <p>O LIGHT tem uma biblioteca interna preparada para achar o patch do seu aparelho em poucos segundos.</p>
+          <div class="canais mono"><span class="sim">Dimmer</span><span class="sim">Shutter</span><span class="sim">Pan</span><span class="sim">Tilt</span><span>Color</span><span>…</span></div>
         </div>
         <div class="card media surge">
           <div class="ic">🎬</div>
-          <h3>Videoaulas curtas</h3>
-          <p>Aulas diretas ao ponto, das dúvidas reais de quem opera. Aprenda no seu ritmo.</p>
+          <h3>Área de vídeo aulas</h3>
+          <p>Teve uma dificuldade? Coloque sua dúvida no LIGHT: nós transformamos ela em uma aula rápida, direto ao ponto.</p>
+        </div>
+      </div>
+
+      <div class="surge centro" style="margin-top:70px">
+        <h2 class="titulo-grande">Para quem quer uma programação mais avançada</h2>
+        <p class="lead">O LIGHT tem área de Timecode, DMX In, Rede e Planta técnica.</p>
+      </div>
+      <div class="grade">
+        <div class="card grande surge">
+          <div class="ic">🎵</div>
+          <h3>Timecode</h3>
+          <p>Crie seus timecodes de forma rápida: faça o upload do seu arquivo MP3 ou MP4, crie suas marcações com nome e cor, e o LIGHT manda tudo direto para a MA2: vista base de timecode, pool de timecode, executor com cue list e páginas. Tudo o que você precisa em poucos cliques.</p>
+        </div>
+        <div class="card grande azul surge">
+          <div class="ic">🎛️</div>
+          <h3>DMX In</h3>
+          <p>Crie sua configuração de DMX In para a mesa convidada sem interferir no seu show. Libere e retome o controle da iluminação na hora que você quiser.</p>
+        </div>
+        <div class="card grande azul surge">
+          <div class="ic">🖧</div>
+          <h3>Rede</h3>
+          <p>Crie seu plano de rede Art-Net / sACN e tenha um monitoramento em tempo real de tudo o que está acontecendo na sua rede. Pare de ter problema com conflito de IP e de classe.</p>
+        </div>
+        <div class="card grande surge">
+          <span class="tag">NOVO</span>
+          <div class="ic">📐</div>
+          <h3>Planta técnica</h3>
+          <p>Importe o MVR com GDTF de qualquer software 3D e, dentro do LIGHT, crie legendas detalhadas para a equipe técnica montar no seu padrão. Envie FixID, universo e canal DMX com offset da planta direto para a sua MA2. Compartilhe o caderno técnico com a equipe de montagem e mande links de visualização da planta para o cliente ver o evento no navegador do celular ou do computador, girando e movendo a câmera. Mudou o projeto? O link se atualiza em cerca de 1 minuto.</p>
         </div>
       </div>
     </div>
@@ -585,17 +658,17 @@ footer .redes a:hover { color: var(--texto); }
       <div class="surge">
         <div class="rotulo">Experimente agora</div>
         <h2>Mexa no LIGHT antes de instalar.</h2>
-        <p class="lead">Escolha uma situação real e veja o LIGHT trabalhando — com as mesmas respostas que o app dá.</p>
+        <p class="lead">Escolha uma área e mexa na tela de verdade do LIGHT, direto no navegador.</p>
       </div>
       <div class="sim surge">
         <div class="sim-abas" role="tablist">
-          <button type="button" data-sim="conversa" class="ativo">💬 Modo Conversa</button>
-          <button type="button" data-sim="busca">🔎 Procurar personalidade</button>
-          <button type="button" data-sim="fin">💰 Financeiro</button>
-          <button type="button" data-sim="tc">🎵 Timecode</button>
+          <button type="button" data-sim="planta" class="ativo">📐 Planta técnica</button>
+          <button type="button" data-sim="pbusca">🔎 Buscar personalidade</button>
+          <button type="button" data-sim="custos">💰 Financeiro</button>
+          <button type="button" data-sim="rede">🖧 Rede</button>
         </div>
         <div class="sim-janela">
-          <div class="sim-tit"><b></b><b></b><b></b><span class="mono" id="simTitulo">LIGHT · Modo Conversa</span><em>● demonstração</em></div>
+          <div class="sim-tit"><b></b><b></b><b></b><span class="mono" id="simTitulo">LIGHT · Planta técnica</span><em>● demonstração</em></div>
           <div class="sim-opcoes" id="simOpcoes"></div>
           <div class="sim-tela" id="simTela"></div>
         </div>
@@ -604,12 +677,12 @@ footer .redes a:hover { color: var(--texto); }
       <div class="video" id="video" hidden></div>
       <div class="carrossel surge" id="carrossel" aria-roledescription="carrossel" aria-label="Telas do LIGHT">
         <div class="car-trilho" id="carTrilho">
-          <figure><img src="telas/01_login.webp" alt="Tela de login do LIGHT" width="1280" height="797" loading="lazy"><figcaption><b>1</b>Tela de login simples</figcaption></figure>
-          <figure><img src="telas/02_interface.webp" alt="Interface principal do LIGHT" width="1280" height="794" loading="lazy"><figcaption><b>2</b>Interface limpa</figcaption></figure>
-          <figure><img src="telas/03_videoaulas.webp" alt="Videoaulas curtas" width="1280" height="796" loading="lazy"><figcaption><b>3</b>Videoaulas curtas</figcaption></figure>
-          <figure><img src="telas/05_automacoes.webp" alt="Manual de automação" width="1280" height="798" loading="lazy"><figcaption><b>4</b>Painel rápido de automações</figcaption></figure>
-          <figure><img src="telas/06_duvidas_ma2.webp" alt="Modo Conversa" width="1280" height="795" loading="lazy"><figcaption><b>5</b>Área de dúvidas sobre sintaxe da MA2</figcaption></figure>
-          <figure><img src="telas/07_agenda.webp" alt="Agenda de trabalhos" width="1280" height="795" loading="lazy"><figcaption><b>6</b>Controle de agenda de trabalho</figcaption></figure>
+          <figure><img src="telas/10_manual.webp" alt="Manual de automação do LIGHT" width="1280" height="670" loading="lazy"><figcaption><b>1</b>Manual de automação</figcaption></figure>
+          <figure><img src="telas/11_dmxin.webp" alt="Como usar Art-Net, sACN e DMX In" width="1280" height="666" loading="lazy"><figcaption><b>2</b>DMX In</figcaption></figure>
+          <figure><img src="telas/12_timecode.webp" alt="Timecode LIGHT" width="1280" height="670" loading="lazy"><figcaption><b>3</b>Timecode</figcaption></figure>
+          <figure><img src="telas/13_rede.webp" alt="Gerenciador de rede do LIGHT" width="1280" height="674" loading="lazy"><figcaption><b>4</b>Rede</figcaption></figure>
+          <figure><img src="telas/14_financeiro.webp" alt="Financeiro do iluminador" width="1280" height="673" loading="lazy"><figcaption><b>5</b>Financeiro</figcaption></figure>
+          <figure><img src="telas/15_planta.webp" alt="Planta técnica em 3D" width="1280" height="673" loading="lazy"><figcaption><b>6</b>Planta técnica</figcaption></figure>
         </div>
         <button type="button" class="car-seta esq" data-car="-1" aria-label="Tela anterior">‹</button>
         <button type="button" class="car-seta dir" data-car="1" aria-label="Próxima tela">›</button>
@@ -623,58 +696,67 @@ footer .redes a:hover { color: var(--texto); }
     <div class="miolo centro">
       <div class="surge">
         <div class="rotulo">Planos</div>
-        <h2>Comece grátis. Libere tudo quando quiser.</h2>
-        <p class="lead">O Gratuito resolve o dia a dia. O Full tira todos os limites.</p>
+        <h2>Tudo liberado de graça. O Full tira os comerciais.</h2>
+        <p class="lead">No Gratuito você usa todas as automações, com comerciais, e o que você monta é temporário. O Full não tem comercial, salva tudo e libera DMX In, Planta e o LIGHT no WhatsApp.</p>
         <div class="ciclo" role="group" aria-label="Ciclo de pagamento">
           <button type="button" data-ciclo="mensal">Mensal</button>
           <button type="button" data-ciclo="anual" class="ativo">Anual <em>−16%</em></button>
         </div>
       </div>
+
+      <div class="promo surge" id="promo100">
+        <div class="promo-rot">PROMOÇÃO DE LANÇAMENTO · 100 PRIMEIROS ASSINANTES</div>
+        <div class="promo-preco"><b id="promoValor">R$ 59,90</b><span>/mês</span> <s id="promoDe">R$ 99,90</s></div>
+        <div class="promo-nota" id="promoNota">no plano anual (R$ 718,80 por ano) · ou R$ 89,90 no mensal</div>
+        <div class="promo-vagas"><span>Faltam</span> <b id="promoRestam">—</b> <span>de <b id="promoLimite">100</b> vagas</span></div>
+        <div class="promo-barra"><i id="promoBarra" style="width:0%"></i></div>
+        <p class="promo-tag">Cada um dos 100 ganha a tag <b>Cliente nº</b> no LIGHT e garante esse preço enquanto a assinatura estiver em dia.</p>
+        <details class="promo-termos">
+          <summary>Ler as condições da promoção</summary>
+          <ol id="promoTermos"></ol>
+        </details>
+      </div>
+
       <div class="planos">
         <div class="plano surge">
           <h3>Gratuito</h3>
-          <p class="desc">Para conhecer e usar no dia a dia.</p>
+          <p class="desc">Todas as automações, com comerciais.</p>
           <div class="preco"><b>R$ 0</b><span>para sempre</span></div>
           <div class="preco-nota">&nbsp;</div>
           <ul>
-            <li>Busca de fixtures por canais DMX ilimitada</li>
-            <li>Comando por voz (transcrição do navegador)</li>
-            <li class="lim">2 automações de preset por dia</li>
-            <li class="lim">2 modelos de macro por dia</li>
-            <li class="lim">Organizar Layout: 2 pequenos + 1 grande por dia</li>
-            <li class="lim">1 download de fixture por dia</li>
-            <li class="lim">Timecode só para conhecer: 1 música MP3, 30 s, 10 cues</li>
-            <li class="lim">5 respostas da IA por dia no Modo Conversa</li>
-            <li class="lim">Financeiro com 1 empresa · 3 anotações/dia no WhatsApp</li>
-            <li class="lim">2 videoaulas por dia, com comercial</li>
-            <li class="lim">1 dispositivo</li>
+            <li>Do zero ao show pronto: ① a ⑩ (Organizar Show, PSR, Clone, Cores, Efeitos, Posições e mais)</li>
+            <li>Presets, Color Picker, Macros e Organizar Layout sem limite</li>
+            <li>Busca de fixtures por canais DMX e downloads sem limite</li>
+            <li>Timecode LIGHT completo</li>
+            <li>Monitor de rede completo</li>
+            <li>Videoaulas</li>
+            <li class="aviso">Temporário: os projetos do Timecode (músicas, listas, nomes, cores) são apagados ao fechar a janela do Timecode</li>
+            <li class="aviso">Temporário: o Financeiro é apagado ao fechar o LIGHT</li>
+            <li class="aviso">Comercial curto a cada 3 minutos, inclusive por cima do Timecode (nunca no meio de um envio para a MA)</li>
+            <li class="lim">Sem DMX In, sem Planta e sem o LIGHT no WhatsApp</li>
           </ul>
           <a href="#baixar" class="btn btn-linha" data-baixar>Baixar grátis</a>
         </div>
         <div class="plano full surge">
-          <span class="destaque">MAIS COMPLETO</span>
+          <span class="destaque">SEM COMERCIAIS</span>
           <h3>Full</h3>
           <p class="desc">Para quem vive de luz.</p>
-          <div class="preco"><b id="precoValor">R$ 116,90</b><span>/mês</span></div>
-          <div class="preco-nota" id="precoNota">no plano anual (R$ 1.402,80 por ano)</div>
+          <div class="preco"><b id="precoValor">R$ 99,90</b><span>/mês</span></div>
+          <div class="preco-nota" id="precoNota">no plano anual (R$ 1.198,80 por ano)</div>
           <ul>
-            <li>Automações ilimitadas, com lote, fade e delay</li>
-            <li>Do zero ao show pronto: o seu show pessoal nos aparelhos do evento — Organizar Show, PSR, Clone, Cores, Efeitos e Posições (teste real do criador: ~1 h com o show do evento já montado)</li>
-            <li>Color Picker + Delay + Fade montado no seu show</li>
-            <li>Timecode LIGHT: marcações viram cues e Timecode na MA, WAV com LTC para o maestro, Modo Show, vários projetos organizados na MA e medidor do sinal</li>
-            <li>Macros e Organizar Layout ilimitados</li>
-            <li>Downloads de fixtures ilimitados + pacote para pendrive</li>
-            <li>Comando por voz transcrito pela IA da nuvem</li>
-            <li>Modo Conversa com IA na nuvem (60 respostas/dia)</li>
-            <li>Financeiro completo + WhatsApp sem limite</li>
-            <li>Todas as videoaulas, sem comercial</li>
+            <li>Tudo do Gratuito, sem nenhum comercial</li>
+            <li>Tudo fica salvo: projetos do Timecode com exportar e importar pelo pendrive</li>
+            <li>LIGHT no WhatsApp: anote gastos e peça resumos pelo celular</li>
+            <li>DMX In: grava na MA o que chega de outra mesa</li>
+            <li>Planta: monte a planta e mande o link pelo celular</li>
+            <li>Financeiro salvo, com backup na nuvem</li>
             <li>Até 3 dispositivos (casa, notebook, empresa)</li>
             <li>Suporte prioritário</li>
           </ul>
           <a href="#baixar" class="btn btn-ambar" data-baixar>Baixar e assinar o Full</a>
         </div>
       </div>
-      <p class="pagamento">A assinatura é feita dentro do LIGHT, com pagamento seguro pelo Asaas. Cancele quando quiser, pelo próprio app.</p>
+      <p class="pagamento">A assinatura é feita dentro do LIGHT, com pagamento seguro pelo Asaas. Você pode desistir em até 7 dias com devolução integral e cancelar quando quiser, sem multa, pelo próprio app.</p>
     </div>
   </section>
 
@@ -701,10 +783,12 @@ footer .redes a:hover { color: var(--texto); }
       <div class="faq" style="text-align:left">
         <details class="surge"><summary>Funciona com qual mesa?</summary><p>grandMA2 — onPC e console, conectados na mesma rede do computador. O LIGHT é validado na grandMA2 onPC 3.9.60.45 e avisa se a sua versão for diferente. A grandMA3 está nos planos para o futuro.</p></details>
         <details class="surge"><summary>Roda em Mac?</summary><p>Por enquanto, só Windows.</p></details>
-        <details class="surge"><summary>Precisa de internet?</summary><p>Para criar a conta, entrar e usar a IA na nuvem, sim. A conexão com a mesa é pela rede local.</p></details>
+        <details class="surge"><summary>Precisa de internet?</summary><p>Para criar a conta, entrar e assinar, sim. A conexão com a mesa é pela rede local.</p></details>
         <details class="surge"><summary>O LIGHT pode estragar meu show file?</summary><p>Ações perigosas — apagar show, resetar, sobrescrever cue existente — ficam travadas e nunca são feitas sem você. Mesmo assim, salve seu show antes de começar, como em qualquer ferramenta.</p></details>
         <details class="surge"><summary>Como assino e como cancelo o Full?</summary><p>Tudo dentro do LIGHT, na sua conta. Pagamento pelo Asaas. Para cancelar, é no próprio app, quando quiser.</p></details>
-        <details class="surge"><summary>O plano Gratuito tem prazo?</summary><p>Não. É gratuito para sempre, com limites diários que renovam toda meia-noite.</p></details>
+        <details class="surge"><summary>O plano Gratuito tem prazo?</summary><p>Não. É gratuito para sempre, com todas as automações liberadas e um comercial curto a cada 3 minutos. O que você monta no Gratuito é temporário: o Timecode zera ao fechar a janela dele e o Financeiro ao fechar o LIGHT.</p></details>
+        <details class="surge"><summary>Como funciona a promoção dos 100 primeiros?</summary><p>Os 100 primeiros assinantes pagam R$ 89,90/mês (ou R$ 59,90/mês no anual) enquanto a assinatura estiver em dia, e ganham a tag Cliente nº no LIGHT. Se um pagamento atrasar, o LIGHT avisa por até 5 dias e o Full continua liberado; depois disso a tag e o preço promocional são perdidos. As condições completas aparecem antes de assinar.</p></details>
+        <details class="surge"><summary>Posso desistir depois de assinar?</summary><p>Sim. Em até 7 dias após assinar, com devolução integral. Depois disso, cancele quando quiser, sem multa.</p></details>
       </div>
     </div>
   </section>
@@ -783,16 +867,73 @@ var CONFIG = {
   document.getElementById("redes").innerHTML = redes.filter(function (r) { return r[1]; })
     .map(function (r) { return '<a href="' + r[1] + '" target="_blank" rel="noopener">' + r[0] + "</a>"; }).join("");
 
+  // ---- promoção 100 primeiros: vagas reais do servidor (conta, acao promo_estado) ----
+  var PROMO = {
+    mensal: ["R$ 89,90", "R$ 119,90", "cobrado todo mês · ou R$ 59,90/mês no anual"],
+    anual: ["R$ 59,90", "R$ 99,90", "no plano anual (R$ 718,80 por ano) · ou R$ 89,90 no mensal"]
+  };
+  var PROMO_TERMOS = [
+    "Você garante uma das 100 vagas e paga R$ 89,90/mês (ou R$ 59,90/mês no plano anual) enquanto a sua assinatura estiver em dia.",
+    "Reajuste: o valor promocional poderá ser corrigido, no máximo uma vez a cada 12 meses, apenas pela inflação acumulada (IPCA) desde o último valor, com aviso no LIGHT e por e-mail 30 dias antes. O desconto em relação ao preço normal continua.",
+    "Sua tag \u201cCliente nº\u201d aparece na tela de plano e dá acesso aos links promocionais futuros.",
+    "Se um pagamento atrasar, o LIGHT avisa na tela por até 5 dias depois do vencimento. Nesses 5 dias o plano Full continua liberado.",
+    "Passados 5 dias sem pagamento, você perde de forma definitiva a tag e o preço promocional, e o LIGHT volta para o plano Gratuito. Seus dados continuam guardados. Ao assinar de novo, vale o preço normal (R$ 119,90/mês ou R$ 99,90/mês no anual).",
+    "Falha nossa ou do sistema de pagamento não conta como atraso.",
+    "A vaga perdida não é transferida e só volta a ser oferecida em uma próxima campanha.",
+    "Arrependimento: você pode desistir em até 7 dias após assinar, pelo próprio LIGHT ou pelo site, com devolução integral. Nesse caso a vaga é liberada para outra pessoa.",
+    "Cancelamento: você pode cancelar quando quiser, sem multa, pelo LIGHT ou pelo site. No plano mensal, não há nova cobrança. No anual, o acesso continua até o fim do período já pago. Cancelar encerra a tag.",
+    "Ao assinar, você declara que leu e concorda com estas condições."
+  ];
+  var PROMO_DESTAQUE = [4, 5];
+  function promoCiclo(c) {
+    var v = PROMO[c] || PROMO.anual;
+    document.getElementById("promoValor").textContent = v[0];
+    document.getElementById("promoDe").textContent = v[1];
+    document.getElementById("promoNota").textContent = v[2];
+  }
+  function promoTermos(lista, destaque) {
+    var ol = document.getElementById("promoTermos");
+    ol.innerHTML = "";
+    lista.forEach(function (t, i) {
+      var li = document.createElement("li");
+      li.textContent = t.replace(/^\d+\.\s*/, "");
+      if (destaque.indexOf(i + 1) >= 0) li.className = "forte";
+      ol.appendChild(li);
+    });
+  }
+  function promoVagas(restam, limite) {
+    var bloco = document.getElementById("promo100");
+    document.getElementById("promoRestam").textContent = restam;
+    document.getElementById("promoLimite").textContent = limite;
+    document.getElementById("promoBarra").style.width = Math.round(100 * (limite - restam) / limite) + "%";
+    bloco.classList.toggle("esgotada", restam <= 0);
+  }
+  promoTermos(PROMO_TERMOS, PROMO_DESTAQUE);
+  promoCiclo("anual");
+  function promoAtualizar() {
+    fetch("https://jwbxmyoikbuzrnzgopre.supabase.co/functions/v1/conta", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ acao: "promo_estado" })
+    }).then(function (r) { return r.json(); }).then(function (d) {
+      if (!d || !d.ok || typeof d.restantes !== "number") return;
+      promoVagas(d.restantes, d.limite || 100);
+      if (d.termos && d.termos.length) promoTermos(d.termos.slice(1), d.destaque || PROMO_DESTAQUE);
+    }).catch(function () { /* sem servidor: fica o "—" */ });
+  }
+  promoAtualizar();
+  setInterval(function () { if (!document.hidden) promoAtualizar(); }, 60000);
+
   // ---- mensal / anual ----
   var PRECOS = {
-    mensal: ["R$ 139,90", "cobrado todo mês · cancele quando quiser"],
-    anual: ["R$ 116,90", "no plano anual (R$ 1.402,80 por ano)"]
+    mensal: ["R$ 119,90", "cobrado todo mês · cancele quando quiser"],
+    anual: ["R$ 99,90", "no plano anual (R$ 1.198,80 por ano)"]
   };
   document.querySelectorAll("[data-ciclo]").forEach(function (b) {
     b.addEventListener("click", function () {
       document.querySelectorAll("[data-ciclo]").forEach(function (x) { x.classList.toggle("ativo", x === b); });
       document.getElementById("precoValor").textContent = PRECOS[b.dataset.ciclo][0];
       document.getElementById("precoNota").textContent = PRECOS[b.dataset.ciclo][1];
+      promoCiclo(b.dataset.ciclo);
     });
   });
 
@@ -816,6 +957,7 @@ var CONFIG = {
       itens: ["Confiro se a cue 2 já existe (não sobrescrevo sem você)", "Gravo a cue", "Aplico o fade de 3 s"] }
   ];
   var caixa = document.getElementById("demo"), n = 0;
+  if (!caixa) return;
   function esc(s) { return s.replace(/[&<>]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]; }); }
   function digitar(el, texto, fim) {
     if (calmo) { el.textContent = texto; el.classList.remove("digitando"); return fim(); }
@@ -1264,9 +1406,87 @@ var CONFIG = {
     tc: { titulo: "LIGHT · Timecode", q: "Escolha uma situação:", itens: TC,
           rodar: function (k, id) { return TC[k].rodar(id); },
           vazio: ["🎵", "Escolha uma situação acima e veja o Timecode do LIGHT."],
-          nota: "Amostra do Timecode LIGHT (plano Full). Música e marcações de exemplo." }
+          nota: "Amostra do Timecode LIGHT. Música e marcações de exemplo." }
   };
-  var abaAtual = "conversa";
+  // ---------------- telas reais (dono 22/12): Planta (link), Busca e Rede em quadro; Financeiro clicável ----------------
+  var PLANTA_LINK = "planta/?id=gxfr85irkjwu";
+  function quadro(url, depois) {
+    tela.classList.add("quadro");
+    tela.innerHTML = '<iframe src="' + url + '" title="Tela do LIGHT" loading="lazy" allow="fullscreen"></iframe>';
+    if (depois) depois(tela.querySelector("iframe"));
+  }
+  // o link da planta saiu do ar (prazo/desligado)? mostra a foto da planta no lugar: o site nunca fica vazio
+  function vigiarPlanta(f) {
+    var n = 0, t = setInterval(function () {
+      if (++n > 20 || !f.isConnected) return clearInterval(t);
+      try {
+        var m = f.contentDocument && f.contentDocument.getElementById("verMsg");
+        if (m && !m.hidden && !/Carregando/i.test(m.textContent)) {
+          clearInterval(t);
+          tela.innerHTML = '<div class="planta-reserva"><img src="telas/15_planta.webp" alt="Planta técnica no LIGHT" loading="lazy">' +
+            '<p>Prévia da Planta técnica. No LIGHT você gera o seu link e o QR para o cliente abrir no celular.</p></div>';
+        }
+      } catch (e) { clearInterval(t); }
+    }, 1500);
+  }
+  var CUSTOS = [
+    ["Compra de mantimentos do mês", "ALIMENTAÇÃO", 0, "20", true, "fechado com R$ 0,00 — economia de R$ 1.000,00 🎉"],
+    ["Cartão de crédito Nubank", "CARTÃO DE CRÉDITO", 1120, "11", true, "fechado com R$ 1.120,00 — economia de R$ 80,00 🎉"],
+    ["Cartão de crédito Itaú", "CARTÃO DE CRÉDITO ITAÚ", 400, "10", true, "fechado com R$ 400,00"],
+    ["CNPJ MEI", "CNPJ MEI", 87, "18", true, ""],
+    ["Perfumaria", "CUIDADO PESSOAL", 239.66, "4", true, ""],
+    ["Escola", "EDUCAÇÃO", 1350, "6", false, ""],
+    ["Água", "MORADIA", 19.78, "25", true, ""],
+    ["Internet", "MORADIA", 97.9, "15", true, ""],
+    ["Luz", "MORADIA", 214.02, "—", true, ""],
+    ["Van escolar", "TRANSPORTE", 300, "28", false, ""]
+  ];
+  function brl(v) { return "R$ " + v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function custosMontar() {
+    tela.classList.add("quadro");
+    var tot = 0, pago = 0;
+    CUSTOS.forEach(function (c) { tot += c[2]; if (c[4]) pago += c[2]; });
+    var pct = tot ? Math.round(100 * pago / tot) : 0;
+    tela.innerHTML = '<div class="cf"><div class="cf-cab"><b>CUSTOS FIXOS</b><span>' + CUSTOS.length + ' custos fixos</span>' +
+      '<button type="button" data-cf="novo">+ NOVO CUSTO FIXO</button></div>' +
+      '<div class="cf-cards"><div><small>TOTAL DO MÊS</small><b class="v">' + brl(tot) + '</b></div><div><small>PAGO</small><b class="g">' + brl(pago) +
+      '</b><i>' + pct + '% quitado</i></div><div><small>PENDENTE</small><b class="a">' + brl(tot - pago) + '</b></div><div><small>CUSTOS ATIVOS</small><b>' + CUSTOS.length + '</b></div></div>' +
+      '<div class="cf-prog"><small>PROGRESSO DE PAGAMENTO DO MÊS</small><em>' + pct + '%</em><div><i style="width:' + pct + '%"></i></div></div>' +
+      '<div class="cf-tab"><table><thead><tr><th>DESCRIÇÃO</th><th>CATEGORIA</th><th>VALOR</th><th>VENC.</th><th>STATUS</th><th>AÇÕES</th></tr></thead><tbody>' +
+      CUSTOS.map(function (c, i) {
+        return '<tr><td><b>' + esc(c[0]) + '</b>' + (c[5] && c[4] ? '<small>🎯 ' + esc(c[5]) + '</small>' : '') + '</td><td><span class="cat">' + esc(c[1]) + '</span></td>' +
+          '<td class="val"><button type="button" data-cf="ed" data-i="' + i + '" title="Clique para mudar o valor">' + brl(c[2]) + '</button></td><td>' + (c[3] === "—" ? "—" : "Dia " + c[3]) + '</td>' +
+          '<td><span class="st ' + (c[4] ? "pg" : "pd") + '">' + (c[4] ? "PAGO" : "PENDENTE") + '</span></td>' +
+          '<td class="ac"><button type="button" data-cf="pg" data-i="' + i + '">' + (c[4] ? "Reabrir" : "Pagar") + '</button><button type="button" data-cf="ed" data-i="' + i + '">Editar</button><button type="button" data-cf="ex" data-i="' + i + '">Excluir</button></td></tr>';
+      }).join("") + '</tbody></table></div><p class="cf-nota">Exemplo para mexer: clique em <b>Pagar</b>, <b>Reabrir</b>, <b>Editar</b> ou no valor. Nada é salvo.</p></div>';
+  }
+  document.addEventListener("click", function (ev) {
+    var b = ev.target.closest("[data-cf]");
+    if (!b) return;
+    var i = +b.dataset.i, c = CUSTOS[i], k = b.dataset.cf;
+    if (k === "pg") c[4] = !c[4];
+    else if (k === "ex") CUSTOS.splice(i, 1);
+    else if (k === "novo") CUSTOS.push(["Novo custo", "OUTROS", 100, "1", false, ""]);
+    else if (k === "ed") {
+      var v = prompt("Novo valor de \"" + c[0] + "\" (R$):", String(c[2]).replace(".", ","));
+      if (v === null) return;
+      var n = parseFloat(String(v).replace(/\./g, "").replace(",", "."));
+      if (isNaN(n) || n < 0) return toast("Valor inválido.");
+      c[2] = Math.round(n * 100) / 100;
+    }
+    custosMontar();
+  });
+  ABAS = {
+    planta: { titulo: "LIGHT · Planta técnica (link de visualização)", montar: function () { quadro(PLANTA_LINK, vigiarPlanta); },
+              nota: "Este é um link real da Planta técnica, igual ao que o cliente recebe: gire, mova e dê zoom (no celular, com 2 dedos)." },
+    pbusca: { titulo: "LIGHT · Buscar personalidade", montar: function () { quadro("busca/"); },
+              nota: "Tela real da busca. Na demonstração ela acha só a Strobo RGB + fita (39 canais): clique em 🎯 Montar a Strobo pra mim, depois em Buscar fixture." },
+    custos: { titulo: "LIGHT · Financeiro · Custos fixos", montar: custosMontar,
+              nota: "Exemplo do financeiro do iluminador: marque como pago, reabra, edite o valor. Valores de exemplo." },
+    rede: { titulo: "LIGHT · Rede Art-Net / sACN", montar: function () { quadro("rede/"); },
+            nota: "Tela real do monitor de rede, com um plano de exemplo (MA master, 1 PC em Join e 4 nodes). Clique num aparelho para ver os detalhes." }
+  };
+  var abaAtual = "planta";
 
   function abrirAba(nome, auto) {
     abaAtual = nome; vez++;
@@ -1274,6 +1494,9 @@ var CONFIG = {
     document.querySelectorAll("[data-sim]").forEach(function (b) { b.classList.toggle("ativo", b.dataset.sim === nome); });
     $("simTitulo").textContent = a.titulo;
     $("simNota").textContent = a.nota;
+    tela.classList.remove("quadro");
+    if (a.montar) { opcoes.hidden = true; opcoes.innerHTML = ""; if (auto) a.montar(); else tela.innerHTML = '<div class="sim-vazio"><div><b>⏳</b>Abrindo a tela do LIGHT…</div></div>'; if (!auto) a.montar(); return; }
+    opcoes.hidden = false;
     opcoes.innerHTML = '<div class="q">' + a.q + "</div>" + Object.keys(a.itens).map(function (k) {
       return '<button type="button" data-op="' + k + '"><i>' + k + "</i>" + esc(a.itens[k].rotulo) + "</button>";
     }).join("");
@@ -1299,12 +1522,12 @@ var CONFIG = {
     if (it) it.classList.toggle("aberto");
   });
 
-  abrirAba("conversa", false);
+  // a primeira tela (Planta) só carrega quando a pessoa chega no simulador: o site abre leve
   // começa sozinho quando a pessoa chega no simulador (uma vez)
   if ("IntersectionObserver" in window) {
     var jaRodou = false;
     new IntersectionObserver(function (es, ob) {
-      if (es[0].isIntersecting && !jaRodou) { jaRodou = true; ob.disconnect(); if (abaAtual === "conversa") rodar("A"); }
+      if (es[0].isIntersecting && !jaRodou) { jaRodou = true; ob.disconnect(); abrirAba(abaAtual, true); }
     }, { threshold: .4 }).observe(tela);
   }
 })();

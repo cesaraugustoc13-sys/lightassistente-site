@@ -1015,7 +1015,7 @@ function imprimirFolha(){
  const nm=filtro?(filtro.t==='mod'?M(filtro.id).nome:G(filtro.id).nome):'Planta completa',l=ordem(S.ap.filter(visivel)),W=svg.clientWidth,H=svg.clientHeight;
  const vn={topo:'vista de topo',frente:'vista de frente',lado:'vista lateral',vara:'por vara'}[view]||'';
  const kg=l.reduce((t,a)=>t+(+M(a.mod).peso||0),0);
- const corpo=`<h1>${esc(nm)} · ${l.length} aparelhos</h1><div>${esc(S.nome||'')} · ${vn} · ${m2(kg).replace(',00','')} kg de aparelhos</div>`+
+ const corpo=`<h1>${esc(nm)} · ${l.length} aparelhos</h1><div>${esc(PROJ.nome||(S.nome||'').replace(/\.(mvr|zip)$/i,''))} · ${vn} · ${m2(kg).replace(',00','')} kg de aparelhos</div>`+
   svg.outerHTML.replace('<svg ',`<svg viewBox="0 0 ${W} ${H}" `)+
   `<table><tr><th>ID</th><th>Modelo</th><th>Grupo</th><th>Estrutura</th><th>Uni.End</th><th>Modo</th><th>X</th><th>Y</th><th>Altura</th><th>Observação</th></tr>${l.map(a=>`<tr><td><b>${a.fid||'—'}</b></td><td>${esc(M(a.mod).nome)}</td><td>${esc(G(a.grp).nome)}</td><td>${esc(E(a.est)?.nome||'')}</td><td>${a.uni?a.uni+'.'+pad(a.end):'—'}</td><td>${esc(a.modo)}</td><td>${m2(a.x)}</td><td>${m2(a.y)}</td><td>${m2(a.z)}</td><td>${esc(a.obs)}</td></tr>`).join('')}</table>`;
  // no claude.ai a página não pode imprimir: sai um arquivo HTML que abre e imprime sozinho (ou Salvar como PDF)

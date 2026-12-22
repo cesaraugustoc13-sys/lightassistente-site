@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LIGHT ASSISTENTE — Busca de Personalidade </title>
+<style>
+:root{
+ --bg:#0b0e14; --panel:#151a24; --panel2:#1c2331; --line:#2a3346;
+ --gold:#f0b429; --gold2:#ffd166; --txt:#eef1f7; --mut:#98a2b3;
+ --ok:#3ec46d; --bad:#ff5d5d; --blue:#4da3ff;
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,Arial,sans-serif}
+body{background:var(--bg);color:var(--txt);padding:18px 14px 60px}
+.wrap{max-width:980px;margin:0 auto}
+.topv{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.topv .vv{font-size:12px;color:var(--mut);letter-spacing:.5px}
+.screen{display:none;animation:fade .25s ease}
+.screen.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+h1{font-size:24px;margin:6px 0 2px}
+h2{font-size:19px;margin:0 0 4px}
+h3{font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px}
+.sub{color:var(--mut);font-size:14px;margin-bottom:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px}
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:12px;padding:12px 18px;font-size:15px;cursor:pointer;transition:.15s}
+.btn:hover{border-color:var(--gold);color:var(--gold2)}
+.btn.gold{background:linear-gradient(180deg,#f6c445,#e0a01f);color:#241a02;border:none;font-weight:700}
+.btn.gold:hover{filter:brightness(1.08);color:#241a02}
+.btn.mini{padding:8px 12px;font-size:13px;border-radius:10px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.spread{justify-content:space-between}
+input[type=number],input[type=text]{background:#0e131c;border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:10px 12px;font-size:16px;width:140px}
+input[type=text]{width:260px}
+input:focus{outline:none;border-color:var(--gold)}
+label.f{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mut)}
+.grupo{margin-bottom:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:9px 15px;font-size:14px;cursor:pointer;transition:.12s;user-select:none}
+.chip:hover{border-color:var(--gold);color:var(--gold2)}
+.chip.used{opacity:.3;pointer-events:none}
+.tray{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;min-height:46px;background:#0e131c;border:1px dashed #232c3d;border-radius:12px;padding:8px}
+.tag{display:inline-flex;align-items:center;gap:8px;background:#123524;border:1px solid #1f6b45;color:#9ff0c4;border-radius:10px;padding:6px 8px 6px 12px;font-size:13px;font-weight:600}
+.tag .n{background:#0b2e1d;border-radius:6px;padding:2px 7px;font-size:12px;color:#c7ffe3}
+.tag button{background:none;border:none;color:#ff9c9c;font-size:14px;font-weight:800;cursor:pointer;padding:2px 6px;border-radius:6px}
+.tag button:hover{background:#7a2530;color:#fff}
+.hint{font-size:12.5px;color:var(--mut);margin-top:8px;line-height:1.5}
+.bar{height:8px;background:#0e131c;border:1px solid var(--line);border-radius:99px;overflow:hidden;margin:12px 0 6px;max-width:560px}
+.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--gold2));transition:width .3s}
+.pct{font-size:13px;color:var(--mut)}
+.win-status{font-size:16px;margin:4px 0 2px;min-height:22px}
+.win-linha{display:flex;align-items:center;gap:12px;max-width:620px}
+.win-linha .bar{flex:1;margin:10px 0;height:10px}
+.bar>i.anim{background:linear-gradient(90deg,var(--gold) 0%,var(--gold2) 50%,var(--gold) 100%);background-size:200% 100%;animation:fluxo 1.2s linear infinite}
+@keyframes fluxo{from{background-position:200% 0}to{background-position:0 0}}
+@media (prefers-reduced-motion:reduce){.bar>i.anim{animation:none}}
+.win-toggle{background:none;border:none;color:var(--mut);font-size:13px;cursor:pointer;padding:6px 0;display:flex;align-items:center;gap:6px}
+.win-toggle:hover{color:var(--gold2)}
+.win-toggle .seta{display:inline-block;transition:transform .2s}
+.win-toggle.aberto .seta{transform:rotate(180deg)}
+.win-det{display:none;margin-top:8px;max-width:620px;background:#0e131c;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.win-det.aberto{display:block}
+.win-graf{height:46px;display:flex;align-items:flex-end;gap:2px;margin-bottom:10px;border-bottom:1px solid var(--line)}
+.win-graf i{flex:1;background:linear-gradient(0deg,rgba(240,180,41,.25),var(--gold));border-radius:2px 2px 0 0;min-height:2px}
+.win-grade{display:grid;grid-template-columns:150px 1fr;gap:5px 10px;font-size:13px}
+.win-grade span:nth-child(odd){color:var(--mut)}
+.win-grade b{font-weight:600;word-break:break-all}
+.log{margin-top:14px;display:flex;flex-direction:column;gap:9px;font-size:15px;line-height:1.45}
+.log div{opacity:0;transform:translateY(4px);transition:.35s}
+.log div.on{opacity:1;transform:none}
+.res{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px;cursor:pointer;transition:.15s}
+.res:hover{border-color:var(--gold);transform:translateX(4px)}
+.res .nm{font-weight:700;font-size:15.5px}
+.res .mn{color:var(--mut);font-size:13px;margin-top:2px}
+.badge{min-width:78px;text-align:center;border-radius:10px;padding:9px 10px;font-weight:800;font-size:15px}
+.b100{background:#123524;color:#6ff0a5;border:1px solid #1f6b45}
+.bok{background:#0f2c46;color:#7cc0ff;border:1px solid #1c5a8f}
+.modal{position:fixed;inset:0;background:rgba(4,6,10,.74);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.modal.on{display:flex}
+.mbox{background:var(--panel);border:1px solid var(--line);border-radius:18px;max-width:560px;width:100%;max-height:84vh;overflow:auto;padding:20px}
+.seq{margin:12px 0}
+.seq .ln{display:flex;gap:14px;padding:7px 10px;border-bottom:1px dashed #232c3d;font-size:14.5px;align-items:center}
+.seq .ln b{color:var(--gold2);min-width:34px;text-align:right}
+.seq .ln.tail{color:var(--mut);font-size:13px;border:none}
+.small{font-size:12.5px;color:var(--mut)}
+.ok-msg{background:#0f2c1d;border:1px solid #1f6b45;border-radius:14px;padding:14px 16px;font-size:15px;line-height:1.55}
+.fail-msg{background:#2a1215;border:1px solid #7a2530;border-radius:14px;padding:14px 16px;font-size:15px;line-height:1.55}
+/* menus escondidos (card dobravel) */
+.card2{background:#10151f;border:1px solid var(--line);border-radius:14px;margin-top:16px;overflow:hidden}
+.card2 .cab{display:flex;justify-content:space-between;align-items:center;width:100%;background:none;border:none;color:var(--txt);padding:14px 16px;font-size:15.5px;cursor:pointer;text-align:left;gap:10px}
+.card2 .cab:hover{color:var(--gold2)}
+.card2 .seta{transition:.2s;color:var(--gold)}
+.card2.fechado .conteudo{display:none}
+.card2.fechado .seta{transform:rotate(-90deg)}
+.card2 .conteudo{padding:4px 16px 16px}
+.resumo{padding:0 16px 12px;font-size:13px;color:var(--gold2);line-height:1.5}
+.filtro{width:100%;max-width:430px;background:#0e131c;border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:9px 12px;font-size:14px;margin-bottom:10px}
+.filtro:focus{outline:none;border-color:var(--gold)}
+.pergunta{background:#0e131c;border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.btn.ativo{background:linear-gradient(180deg,#f6c445,#e0a01f);color:#241a02;font-weight:800;border-color:var(--gold)}
+.tag.virtual{background:#0f2c46;border-color:#1c5a8f;color:#7cc0ff}
+.foot{margin-top:18px;text-align:center}
+/* construtor multi-cluster (estilo Instance Manager) */
+.bloco{background:#10151f;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:12px}
+.bcab{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.btipo{background:#0f2c46;border:1px solid #1c5a8f;color:#7cc0ff;font-size:11px;font-weight:800;padding:4px 9px;border-radius:8px;letter-spacing:.5px;white-space:nowrap}
+.btipo.master{background:#3a2c07;border-color:#8a6a12;color:#ffd166}
+.bnomein{background:#0e131c;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:6px 10px;font-size:13.5px;width:150px}
+.bnomein:focus{outline:none;border-color:var(--gold)}
+.bch{margin-left:auto;font-size:12.5px;color:var(--ok);font-weight:700}
+.bctrl{display:flex;gap:6px}
+.mini2{background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:8px;width:30px;height:30px;font-size:13px;cursor:pointer;line-height:1}
+.mini2:hover{border-color:var(--gold);color:var(--gold2)}
+.mini2.del:hover{border-color:var(--bad);color:var(--bad)}
+.stepper{display:inline-flex;align-items:center;gap:8px;margin-left:8px}
+.stepper button{width:34px;height:34px;border-radius:9px;background:var(--panel2);border:1px solid var(--line);color:var(--txt);font-size:17px;cursor:pointer}
+.stepper button:hover{border-color:var(--gold);color:var(--gold2)}
+.stepper b{min-width:34px;text-align:center;font-size:16px}
+.mapa{margin-top:14px;background:#0e131c;border:1px dashed #232c3d;border-radius:14px;padding:14px}
+.mapa h3{margin-bottom:8px}
+.mapa .ln{display:flex;gap:10px;align-items:center;font-size:13.5px;padding:5px 2px;border-bottom:1px dashed #1a2233;flex-wrap:wrap}
+.mapa .ln b{color:var(--gold2);min-width:58px;text-align:right}
+.mapa .ln.tot{border:none;margin-top:8px;font-size:14.5px}
+.mapa .ln.tot b{min-width:0}
+.pxa{display:inline-block;background:#0f2c46;border:1px solid #1c5a8f;color:#7cc0ff;border-radius:8px;font-size:11.5px;padding:2px 8px;font-weight:700}
+.pxm{display:inline-block;background:#3a2c07;border:1px solid #8a6a12;color:#ffd166;border-radius:8px;font-size:11.5px;padding:2px 8px;font-weight:700}
+.bateu{color:var(--ok);font-weight:800}
+.seq .ln.cab2{color:#7cc0ff;font-weight:700;border-bottom:none;padding-top:12px;font-size:12.5px;letter-spacing:.4px}
+.vtag{background:#0f2c46;border:1px solid #1c5a8f;color:#7cc0ff;border-radius:6px;font-size:11px;padding:1px 6px;font-weight:700;margin-right:4px}
+.pasta{background:#0e131c;border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-family:Consolas,'Courier New',monospace;font-size:12.5px;color:#9ff0c4;word-break:break-all;margin-top:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+ <div class="topv">
+  <span class="vv">BUSCA DE PERSONALIDADE </span>
+  <button class="btn mini" onclick="fecharTudo()">✕ Fechar</button>
+ </div>
+
+ <!-- ============ TELA 1: HUB ============ -->
+ <section id="t1" class="screen on">
+  <div class="card">
+   <h1>✨ Busca de Personalidade</h1>
+   <p class="sub">Ache o fixture do seu aparelho no pendrive ou na biblioteca — agora entendendo clusters e pixels igual a MA2. 🧩</p>
+   <div class="row" style="margin-top:16px">
+    <button class="btn" style="flex:1;min-width:250px;justify-content:center" onclick="ir('t1b')">🔤 Buscar por nome</button>
+    <button class="btn gold" style="flex:1;min-width:250px;justify-content:center" onclick="ir('t2')">🎚️ Buscar por canais (DMX) ⭐</button>
+   </div>
+   <p class="hint">⭐ recomendado: você <b>clica nos atributos na ordem dos canais</b> e o sistema acha o aparelho que bate. Tem botão <b>Voltar</b> em todas as telas — nunca mais fica preso. 😉</p>
+  </div>
+ </section>
+
+ <!-- ============ TELA 1B: BUSCA POR NOME ============ -->
+ <section id="t1b" class="screen">
+  <div class="card">
+   <div class="row spread"><button class="btn mini" onclick="ir('t1')">← Voltar</button><span class="small">Buscar por nome</span></div>
+   <h2 style="margin-top:12px">🔤 Buscar por nome</h2>
+   <p class="sub">Digite parte do nome do aparelho.</p>
+   <div class="row">
+    <input type="text" id="nomeQ" placeholder="ex.: strobo, sharpy, pixel…">
+    <button class="btn gold" onclick="buscarNome()">Buscar</button>
+   </div>
+  </div>
+ </section>
+
+ <!-- ============ TELA 2: BUSCA POR CANAIS ============ -->
+ <section id="t2" class="screen">
+  <div class="card">
+   <div class="row spread">
+    <button class="btn mini" onclick="ir('t1')">← Voltar</button>
+    <span class="small">Busca por canais (DMX)</span>
+   </div>
+   <h2 style="margin-top:12px">🎚️ Buscar por canais</h2>
+
+   <div class="row" style="margin-top:14px">
+    <label class="f">1) Footprint — quantidade de canais <input type="number" id="foot" min="1" max="512" placeholder="ex.: 39" oninput="atualizar()"></label>
+    <label class="f">2) Instances — quantidade de clusters <input type="number" id="inst" min="0" max="200" placeholder="ex.: 17" oninput="atualizar()"></label>
+   </div>
+   <p class="hint">Instances é <b>só a quantidade de clusters/pixels</b> — se não tem, deixe 0. 👍</p>
+
+   <div class="card2 fechado" id="cardPrinc">
+    <button class="cab" onclick="toggleCard('cardPrinc')">
+     <span>2) Clique aqui para escolher os atributos <b>Principais</b> do seu aparelho</span><span class="seta">▾</span>
+    </button>
+    <div class="resumo" id="resumoPrinc">nenhum atributo escolhido ainda — clique no menu pra abrir</div>
+    <div class="conteudo">
+     <p class="hint" style="margin-top:0">Lista oficial da grandMA2, na ordem certa. O 1º clique vira canal 1, o 2º vira canal 2… <b>Clicou errado? ✕ vermelho</b> tira e renumera sozinho. Quando terminar, aperta o botão dourado e o menu fecha guardando tudo.</p>
+     <input type="text" class="filtro" id="filtro1" placeholder="🔍 filtrar atributo… (ex.: rgb, pan, gobo, shutter)" oninput="renderPaleta()">
+     <div id="paleta1"></div>
+     <div class="tray" id="tray1"></div>
+     <div class="row" style="margin-top:14px">
+      <button class="btn gold" onclick="fecharCard('cardPrinc')">✅ Pronto — atributos escolhidos</button>
+     </div>
+    </div>
+   </div>
+
+   <div id="zonaClusters" style="display:none">
+    <div class="card2 fechado" id="cardClu">
+     <button class="cab" onclick="toggleCard('cardClu')">
+      <span>3) Seu fixture tem mais de 1 cluster? Monte aqui 🧩</span><span class="seta">▾</span>
+     </button>
+     <div class="resumo" id="resumoClu">nenhum cluster montado ainda — clique no menu pra abrir</div>
+     <div class="conteudo">
+      <p class="hint" style="margin-top:0">A MA2 monta o fixture em <b>blocos, na ordem dos canais</b>: o <b>Pixel Master</b> entra primeiro, os módulos de pixel entram depois, e o master pode <b>continuar depois dos pixels</b> (no teu strobo: canais 29-31). Cada bloco pergunta o dimmer digital primeiro — SIM = dimmer virtual, não ocupa canal real. 👇</p>
+      <div id="listaBlocos"></div>
+      <div class="row" style="margin-top:14px">
+       <button class="btn mini" onclick="addBloco('master')">＋ Pixel Master (principal ou continuação)</button>
+       <button class="btn mini" onclick="addBloco('pixel')">＋ Módulo de pixel (RGB, fita LED…)</button>
+      </div>
+      <p class="hint">💡 Você não precisa digitar número de canal: o sistema calcula sozinho, igual a Instance Manager faz. O mapa de canais fica logo abaixo, sempre visível.</p>
+     </div>
+    </div>
+    <div class="mapa" id="mapaCanais" style="display:none"></div>
+   </div>
+
+   <div class="row" style="margin-top:20px">
+    <button class="btn gold" id="btnBuscar" onclick="buscarCanais()" disabled>🔍 Buscar fixture</button>
+    <span class="small" id="resumoCanais"></span>
+   </div>
+  </div>
+ </section>
+
+ <!-- ============ TELA 3: BUSCANDO ============ -->
+ <section id="t3" class="screen">
+  <div class="card">
+   <h2>🔎 Procurando o fixture</h2>
+   <div class="win-status" id="winStatus">Preparando a busca...</div>
+   <div class="win-linha"><div class="bar"><i id="barra" class="anim"></i></div><span class="pct" id="pct">0% concluído</span></div>
+   <button type="button" class="win-toggle" id="winToggle" onclick="toggleDet()"><span class="seta">▾</span> <span id="winToggleTxt">Mais detalhes</span></button>
+   <div class="win-det" id="winDet">
+    <div class="win-graf" id="winGraf"></div>
+    <div class="win-grade">
+     <span>Onde</span><b id="dOnde">—</b>
+     <span>Arquivo</span><b id="dArq">—</b>
+     <span>Itens analisados</span><b id="dItens">—</b>
+     <span>Velocidade</span><b id="dVel">—</b>
+     <span>Tempo</span><b id="dTempo">—</b>
+    </div>
+    <div class="log" id="log" style="font-size:13px;color:var(--mut);gap:5px"></div>
+   </div>
+  </div>
+ </section>
+
+ <!-- ============ TELA 4: RESULTADOS ============ -->
+ <section id="t4" class="screen">
+  <div class="card">
+   <div class="row spread">
+    <button class="btn mini" onclick="ir('t2')">← Voltar</button>
+    <span class="small">Resultados</span>
+   </div>
+   <h2 id="resTitulo" style="margin-top:12px"></h2>
+   <p class="sub" id="resSub"></p>
+   <p class="hint" id="resSeq" style="margin-top:0"></p>
+   <div id="listaRes" style="margin-top:10px"></div>
+   <div class="row" style="margin-top:14px">
+    <button class="btn gold" onclick="resetCanais()">🔍 Buscar novo fixture</button>
+   </div>
+  </div>
+ </section>
+
+ <!-- ============ MODAL DETALHE ============ -->
+ <div class="modal" id="modal" onclick="if(event.target===this)fecharModal()">
+  <div class="mbox">
+   <div class="row spread">
+    <h2 id="mTitulo">Fixture</h2>
+    <button class="btn mini" onclick="fecharModal()">✕</button>
+   </div>
+   <p class="sub" id="mSub"></p>
+   <h3>Sequência de canais</h3>
+   <div class="seq" id="mSeq"></div>
+   <div class="row" style="margin-top:14px">
+    <button class="btn gold" onclick="baixar()">⬇️ Baixar este fixture</button>
+   </div>
+   <p class="hint">O arquivo é salvo na pasta <b>Downloads</b> do Windows, já com fabricante renomeado para <b>LIGHT ASSISTENTE</b> (+ cópia no pendrive se estiver ligado).</p>
+  </div>
+ </div>
+
+ <!-- ============ TELA 5: PREPARANDO ============ -->
+ <section id="t5" class="screen">
+  <div class="card" style="text-align:center">
+   <h2>⚙️ Estamos preparando seu fixture…</h2>
+   <p class="sub" id="t5txt" style="margin-top:8px">renomeando fabricante…</p>
+   <div class="bar" style="margin:16px auto"><i id="barra2"></i></div>
+   <span class="pct" id="pct2">0%</span>
+  </div>
+ </section>
+
+ <!-- ============ TELA 6: PRONTO ============ -->
+ <section id="t6" class="screen">
+  <div class="card">
+   <h2>✅ Pronto!</h2>
+   <div class="ok-msg" style="margin-top:12px">
+    💡 <b>Achei o fixture que você queria.</b> Na MA2 vai em <b>Setup → Patch &amp; Fixture Schedule → Fixture Types</b>, importa o arquivo e procura o fabricante <b>LIGHT ASSISTENTE</b>, aparelho <b id="t6nome">—</b>. Aí é só patchear e ser feliz.
+   </div>
+   <p class="hint" style="margin-top:12px">📁 Arquivo salvo em:</p>
+   <div id="t6paths"></div>
+   <div class="row" style="margin-top:18px">
+    <button class="btn gold" onclick="fecharTudo()">OK — sair</button>
+    <button class="btn" onclick="resetCanais()">Buscar novo fixture</button>
+   </div>
+  </div>
+ </section>
+
+ <!-- ============ TELA 7: NÃO ACHEI ============ -->
+ <section id="t7" class="screen">
+  <div class="card">
+   <div class="row spread"><button class="btn mini" onclick="ir('t2')">← Voltar</button><span class="small">Resultado</span></div>
+   <h2 style="margin-top:12px">😕 Não achei esse fixture</h2>
+   <div class="fail-msg" style="margin-top:12px">
+    Infelizmente ainda não temos esse fixture no sistema, mas em breve vamos atualizar a biblioteca. 🙏
+   </div>
+   <div class="ok-msg" style="margin-top:12px">
+    📝 <b>Boa notícia:</b> a montagem que você fez — sequência de canais e a estrutura dos clusters — já foi <b>guardada no caderno de pedidos</b>. Ela vai comigo pra eu criar o fixture e lançar num <b>patch de atualização</b>.
+   </div>
+   <div class="row" style="margin-top:18px">
+    <button class="btn gold" onclick="fecharTudo()">OK — sair</button>
+    <button class="btn" onclick="resetCanais()">Buscar novo fixture</button>
+   </div>
+  </div>
+ </section>
+
+ <p class="foot small">LIGHT ASSISTENTE  • paleta oficial da grandMA2 (65 atributos • 295 sub-atributos) • busca com clusters, pixels e dimmer virtual • downloads na pasta Downloads do Windows</p>
+</div>
+<script>
+/* DEMONSTRAÇÃO DO SITE: no lugar do servidor do LIGHT, um motor que só conhece 1 aparelho */
+(function(){
+ const D={"resumo": {"id": "5a2d92b66780", "nome": "briwax@strobo_led_pixel@39ch", "fabricante": "BRIWAX", "nome_curto": "briwax@strobo_led_pixel@", "canais": 39, "instances": 17, "vdim": true, "nota": 100, "origem": "biblioteca", "fonte_rotulo": "biblioteca do LIGHT", "arquivo": "briwax@strobo_led_pixel@39ch.xml", "multi": true}, "detalhe": {"id": "5a2d92b66780", "nome": "briwax@strobo_led_pixel@39ch", "fabricante": "BRIWAX", "nome_curto": "briwax@strobo_led_pixel@", "canais": 39, "instances": 17, "vdim": true, "origem": "", "fonte_rotulo": "", "arquivo": "briwax@strobo_led_pixel@39ch.xml", "multi": true, "view": [{"tipo": "master", "nome": "PIXEL MASTER", "cont": false, "qtd": 1, "de": 1, "ate": 4, "ch": 4, "dim_virtual": false, "canais": [{"label": "Dim"}, {"label": "Shutter"}, {"label": "Rate"}, {"label": "Rate2"}]}, {"tipo": "pixel", "nome": "PIXEL RGB", "qtd": 8, "de": 5, "ate": 28, "ch": 3, "dim_virtual": true, "canais": [{"label": "ColorRGB1 - R/C"}, {"label": "ColorRGB2 - G/M"}, {"label": "ColorRGB3 - B/Y"}]}, {"tipo": "master", "nome": "PIXEL MASTER", "cont": true, "qtd": 1, "de": 29, "ate": 31, "ch": 3, "dim_virtual": false, "canais": [{"label": "StrobeDuration"}, {"label": "ColormixMode"}, {"label": "ColormixPosition"}]}, {"tipo": "pixel", "nome": "PIXEL WHIT", "qtd": 8, "de": 32, "ate": 39, "ch": 1, "dim_virtual": true, "canais": [{"label": "ColorRGB5 - White"}]}]}, "esperado": ["Dimmer|Dim", "Beam/Shutter|Shutter", "Beam/EffectMacro|Rate", "Beam/EffectMacro|Rate2", "MixColor|ColorRGB1 - R/C", "MixColor|ColorRGB2 - G/M", "MixColor|ColorRGB3 - B/Y", "MixColor|ColorRGB1 - R/C", "MixColor|ColorRGB2 - G/M", "MixColor|ColorRGB3 - B/Y", "MixColor|ColorRGB1 - R/C", "MixColor|ColorRGB2 - G/M", "MixColor|ColorRGB3 - B/Y", "MixColor|ColorRGB1 - R/C", "MixColor|ColorRGB2 - G/M", "MixColor|ColorRGB3 - B/Y", "MixColor|ColorRGB1 - R/C", "MixColor|ColorRGB2 - G/M", "MixColor|ColorRGB3 - B/Y", "MixColor|ColorRGB1 - R/C", "MixColor|ColorRGB2 - G/M", "MixColor|ColorRGB3 - B/Y", "MixColor|ColorRGB1 - R/C", "MixColor|ColorRGB2 - G/M", "MixColor|ColorRGB3 - B/Y", "MixColor|ColorRGB1 - R/C", "MixColor|ColorRGB2 - G/M", "MixColor|ColorRGB3 - B/Y", "Beam/Shutter|StrobeDuration", "Colormix|ColormixMode", "Colormix|ColormixPosition", "MixColor|ColorRGB5 - White", "MixColor|ColorRGB5 - White", "MixColor|ColorRGB5 - White", "MixColor|ColorRGB5 - White", "MixColor|ColorRGB5 - White", "MixColor|ColorRGB5 - White", "MixColor|ColorRGB5 - White", "MixColor|ColorRGB5 - White"], "monte": [{"tipo": "master", "nome": "Pixel Master", "dim": "nao", "qtd": 8, "seq": ["Dimmer|Dim", "Beam/Shutter|Shutter", "Beam/EffectMacro|Rate", "Beam/EffectMacro|Rate2"]}, {"tipo": "pixel", "nome": "Pixel RGB", "dim": "sim", "qtd": 8, "seq": ["MixColor|ColorRGB1 - R/C", "MixColor|ColorRGB2 - G/M", "MixColor|ColorRGB3 - B/Y"]}, {"tipo": "master", "nome": "Pixel Master", "dim": "nao", "qtd": 8, "seq": ["Beam/Shutter|StrobeDuration", "Colormix|ColormixMode", "Colormix|ColormixPosition"]}, {"tipo": "pixel", "nome": "Fita LED", "dim": "sim", "qtd": 8, "seq": ["MixColor|ColorRGB5 - White"]}]}, TOTAL=29176;
+ let job=null;
+ const resp=o=>Promise.resolve(new Response(JSON.stringify(o),{headers:{'Content-Type':'application/json'}}));
+ function achatar(p){
+  if(p.blocos&&p.blocos.length){const out=[];p.blocos.forEach(b=>{if(b.tipo==='master')out.push(...b.seq);else for(let k=0;k<(b.qtd||1);k++)out.push(...b.seq)});return out}
+  return p.sequencia||[]}
+ function nota(p){
+  if(p.modo==='nome')return /strob|briwax|fita/i.test(p.nome||'')?100:0;
+  const s=achatar(p),e=D.esperado;let ok=0;for(let i=0;i<e.length;i++)if(s[i]===e[i])ok++;
+  let n=Math.round(100*ok/e.length);if(+p.footprint!==39)n=Math.min(n,60);return n}
+ const _f=window.fetch;
+ window.fetch=function(url,op){
+  url=String(url);
+  if(url.includes('/api/p3/buscar')){const p=JSON.parse(op.body);job={p,t0:Date.now(),n:nota(p)};return resp({ok:true})}
+  if(url.includes('/api/p3/status')){
+   if(!job)return resp({pronto:true,fase:'nada'});
+   const f=Math.min(1,(Date.now()-job.t0)/2600),pronto=f>=1;
+   const narr=['opa, deixe comigo...','olhando o pendrive primeiro...','abrindo a biblioteca do LIGHT ('+TOTAL.toLocaleString('pt-BR')+' aparelhos)...','comparando canal por canal...'][Math.min(3,Math.floor(f*4))];
+   const st={narrativa:pronto?'pronto!':narr,total:TOTAL,scanned:Math.round(TOTAL*f),fonte:'biblioteca do LIGHT',atual:'…',pronto,fase:pronto?'fim':'buscando'};
+   if(pronto){
+    if(job.n<50){st.fase='nada';st.resultados=[]}
+    else{st.resultados=[Object.assign({},D.resumo,{nota:job.n})];st.aproximados=job.n<80}
+   }
+   return resp(st)}
+  if(url.includes('/api/p3/detalhe'))return resp({ok:true,fixture:D.detalhe});
+  if(url.includes('/api/p3/baixar'))return resp({ok:false,bloqueio_plano:true,erro:'Na demonstração do site o download fica travado. Instale o LIGHT grátis: busca ilimitada e 1 download por dia (Full: ilimitado).'});
+  return _f.apply(this,arguments)};
+ window.addEventListener('DOMContentLoaded',()=>{
+  const b=document.createElement('div');b.className='demo-faixa';
+  b.innerHTML='<b>DEMONSTRAÇÃO</b> · aqui a busca acha só 1 aparelho: <b>Strobo RGB + fita (39 canais)</b>. No LIGHT são +29 mil. '+
+   '<button class="btn mini gold" id="demoMonte">🎯 Montar a Strobo pra mim</button>';
+  document.querySelector('.wrap').prepend(b);
+  document.getElementById('demoMonte').onclick=()=>{
+   ir('t2');origem='canais';seq1=[];
+   blocos=D.monte.map(x=>({tipo:x.tipo,nome:x.nome,dim:x.dim,qtd:x.qtd,paleta:false,seq:x.seq.map(k=>{const p=k.split('|');return{key:k,grp:p[0],sub:p.slice(1).join('|')}})}));
+   document.getElementById('foot').value=39;document.getElementById('inst').value=17;
+   document.getElementById('cardClu').classList.remove('fechado');renderBlocos();atualizar();
+   setTimeout(()=>document.getElementById('btnBuscar').scrollIntoView({behavior:'smooth',block:'center'}),100)};
+ });
+})();
+</script>
+<style>.demo-faixa{background:rgba(255,204,0,.08);border:1px solid rgba(255,204,0,.4);border-radius:10px;padding:10px 14px;margin:0 0 12px;font-size:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.demo-faixa button{margin-left:auto}</style>
+<script>
+const $=id=>document.getElementById(id);
+const espera=ms=>new Promise(r=>setTimeout(r,ms));
+const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+function ir(t){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));$(t).classList.add('on');window.scrollTo(0,0);fecharModal();}
+function fecharTudo(){try{window.parent.postMessage('p3_fechar','*');}catch(e){}}
+
+/* ---------- paleta OFICIAL da grandMA2 (lista do Cesar • 65 grupos • 295 sub-atributos) ---------- */
+const ATRIB_MA2=[{"g": "Dimmer", "s": ["Dim", "Curve", "Mode"]}, {"g": "Position", "s": ["Pan", "Pan/Fine", "Tilt", "Tilt/Fine", "Dist", "PosMode", "Roll", "Blink"]}, {"g": "Stage", "s": ["X", "Y", "Z", "Flip", "Mark"]}, {"g": "MP Trans", "s": ["X", "Y", "Z"]}, {"g": "MP Scale", "s": ["X", "Y", "Z"]}, {"g": "MP Rot", "s": ["W", "X", "Y", "Z", "Clamp"]}, {"g": "Spin", "s": ["X", "Y", "Z"]}, {"g": "Gobo1", "s": ["G1", "G1<>", "G1 WheelOffset", "G1 WheelSelection"]}, {"g": "Gobo2", "s": ["G2", "G2<>"]}, {"g": "Gobo3", "s": ["G3", "G3<>"]}, {"g": "Clip", "s": ["ClipSelect"]}, {"g": "Layer", "s": ["InputType"]}, {"g": "Misc", "s": ["PixelMask", "PixelMask EffectParameter", "PixelMask EffectParameterRate", "PixelMask EffectCrossfadeTime"]}, {"g": "Color", "s": ["MacroRate", "Macros", "ColorTemperature", "Scroller"]}, {"g": "Color1", "s": ["C1", "WheelMode", "WheelSelectBlink"]}, {"g": "Color2", "s": ["C2"]}, {"g": "Color3", "s": ["C3"]}, {"g": "MixColor", "s": ["ColorRGB1 - R/C", "ColorRGB2 - G/M", "ColorRGB3 - B/Y", "ColorRGB4 - Ambar", "ColorRGB5 - White", "ColorRGB6 - Warm White", "ColorRGB7 - Cool White", "ColorRGB8 - Orange", "ColorRGB9 - Red Orange", "ColorRGB10 - Purple", "ColorRGB11 - Indigo", "ColorRGB12 - Cyan", "ColorRGB13 - Magenta", "ColorRGB14 - Yellow", "ColorRGB15 - UV", "ColorRGB16 - Green Cyan", "ColorRGB17 - Medium White", "ColorRGB18 - Mint Green", "ColorRGB19 - Lime", "ColorRGB20 - Congo Blue", "ColorRGB21 - Royal Blue", "ColorRGB22 - Light Green"]}, {"g": "HSB", "s": ["ColorHSB1 - H", "ColorHSB2 - S", "ColorHSB3 - B", "ColorHSBO - O", "Virtual-Color-Mode - Mode"]}, {"g": "Colormix", "s": ["Colormix", "Colormix2", "Colormix3", "ColormixMacroRate", "ColormixMode", "ColormixPosition"]}, {"g": "ColorDimAll", "s": ["RedAll", "GreenAll", "BlueAll", "WhiteAll"]}, {"g": "RGB Adjust", "s": ["ImageAmbience"]}, {"g": "CTC", "s": ["CTO", "CRI"]}, {"g": "Beam/Shutter", "s": ["Shutter", "Shutter2", "StrobeDuration", "StrobeRate", "StrobeDutyCycle"]}, {"g": "Beam/Beam", "s": ["Iris", "BeamShaper", "Frost", "LightFrost", "HeavyFrost", "Prism1", "Prism2", "Pos1"]}, {"g": "Beam/EffectMacro", "s": ["Rate", "Rate2", "Effect", "Macros", "EffectMacro2", "EffectMacro3"]}, {"g": "Beam/Effect", "s": ["Effect<>2", "EffectOffset", "EffectOffset2", "E", "E2", "EffectWheelPosition"]}, {"g": "Beam/EffectMisc", "s": ["Blur"]}, {"g": "Focus", "s": ["Focus", "Zoom", "FocusMode"]}, {"g": "Control/Lamp", "s": ["LampControl", "LampPower", "HoldLastDMXLook", "DMXSource"]}, {"g": "Control/Reset", "s": ["Reset", "ColorWheel", "Effect", "FixtureGlobal", "FixtureNonPosition", "Focus", "Frost", "Gobo1Wheel", "Position", "Shutter", "Tilt", "Zoom"]}, {"g": "Control/Control", "s": ["PWMFrequency", "PWMFrequencyMode", "Dummy", "PM-Fade", "Assert"]}, {"g": "Control/Fixture", "s": ["Fans", "FixtureDisplay", "FixtureSleep"]}, {"g": "Control/Mode", "s": ["PanInvert", "PanTiltSwap", "PositionOptimisationMode", "TiltInvert"]}, {"g": "Control/MSpeed", "s": ["Colormix", "ColorWheelSelect", "Gobo2WheelSelect", "Intensity", "Position", "PositionMode", "Scroller"]}, {"g": "Control/Macro", "s": ["Macros"]}, {"g": "SHAPERS/Frames", "s": ["1a", "1b", "2a", "2b", "3a", "3b", "4a", "4b", "1Rot", "2Rot", "3Rot", "4Rot", "FrameAssembly"]}, {"g": "SHAPERS/Barn Doors", "s": ["BD1", "BD2", "BD3", "BD4"]}, {"g": "SHAPERS/Position", "s": ["X", "Y", "Z"]}, {"g": "VIDEO/VOBJ", "s": ["3D-Pool", "3D-Objects", "I-Pool", "Images", "Mask", "Darkness", "Edit", "Output", "Transition", "Transition Time", "Transition Type"]}, {"g": "VIDEO/VPOS", "s": ["X", "Y", "Z", "Scale"]}, {"g": "VIDEO/VROT", "s": ["X", "Y", "Z", "CX", "CY", "CZ"]}, {"g": "VIDEO/VPOS<>", "s": ["X", "Y", "Z"]}, {"g": "VIDEO/VROT<>", "s": ["X", "Y", "Z"]}, {"g": "VIDEO/VSCALE", "s": ["X", "Y", "Z", "All"]}, {"g": "VIDEO/VPRESET", "s": ["Mode", "VP1", "VP2"]}, {"g": "VIDEO/VIMG", "s": ["Split X", "Split Y", "Offset X", "Offset Y"]}, {"g": "VIDEO/VIMG 2", "s": ["X", "Y"]}, {"g": "VIDEO/VPlayer", "s": ["PlayMode", "Speed", "Begin", "End", "Index"]}, {"g": "VIDEO/VCamPos", "s": ["X", "Y", "Z"]}, {"g": "VIDEO/VCamRot", "s": ["X", "Y", "Z", "CP-X", "CP-Y", "CP-Z"]}, {"g": "VIDEO/FOV", "s": ["FOV"]}, {"g": "VIDEO/VEffect1", "s": ["Type", "P1", "P2", "P3"]}, {"g": "VIDEO/VEffect2", "s": ["Type", "P1", "P2", "P3"]}, {"g": "VIDEO/VEffect3", "s": ["Type", "P1", "P2", "P3"]}, {"g": "VIDEO/VEffect4", "s": ["Type", "P1", "P2", "P3"]}, {"g": "VIDEO/Sound", "s": ["Volume 1", "Volume 2"]}, {"g": "VIDEO/3D Key", "s": ["Pos X", "Pos Y", "Pos Z", "Rot X", "Rot Y", "Rot Z", "Scale X", "Scale Y", "Scale Z", "Scale All", "3D-Objects"]}, {"g": "VIDEO/Keystone", "s": ["1a", "1b", "2a", "2b", "3a", "3b", "4a", "4b", "Corr X", "Corr Y"]}, {"g": "VIDEO/Border", "s": ["Top Soft", "Top Hard", "Bottom Soft", "Bottom Hard"]}, {"g": "VIDEO/SoftEdge", "s": ["1a", "1b", "2a", "2b", "3a", "3b", "4a", "4b"]}, {"g": "VIDEO/SplitScreen", "s": ["Offset X", "Offset Y"]}, {"g": "VIDEO/Camera", "s": ["Cam1"]}, {"g": "VIDEO/Composition", "s": ["Compos Types", "Compos Speed", "Compos P1", "Compos P2"]}, {"g": "VIDEO/MixMode", "s": ["Blending", "BlendOp", "SrcBlend", "DestBlend"]}];
+let seq1=[],blocos=[],origem='canais';
+
+function rotulos(seq){
+ return seq.map(s=>(seq.filter(x=>x.sub===s.sub).length>1)?(s.grp+' • '+s.sub):s.sub);
+}
+function renderPaleta(){
+ const el=$('paleta1');
+ const q=($('filtro1').value||'').trim().toLowerCase();
+ const visiveis=ATRIB_MA2.filter(gr=>!q||gr.g.toLowerCase().includes(q)||gr.s.some(x=>x.toLowerCase().includes(q)));
+ el.innerHTML=visiveis.length?visiveis.map(gr=>{
+   const subs=q?gr.s.filter(x=>x.toLowerCase().includes(q)||gr.g.toLowerCase().includes(q)):gr.s;
+   return '<div class="grupo"><h3>'+esc(gr.g)+'</h3><div class="chips">'+
+     subs.map(i=>{
+       const usado=seq1.some(s=>s.key===gr.g+'|'+i);
+       return '<span class="chip '+(usado?'used':'')+'" onclick="add(\''+esc(gr.g+'|'+i)+'\',1)">'+esc(i)+'</span>';
+     }).join('')+'</div></div>';
+ }).join(''):'<p class="hint">nada encontrado com esse filtro…</p>';
+ renderTray();
+}
+function renderPaletaBloco(i){
+ const b=blocos[i];const el=$('pb'+i);if(!el)return;
+ const q=((($('fb'+i)||{}).value)||'').trim().toLowerCase();
+ const visiveis=ATRIB_MA2.filter(gr=>!q||gr.g.toLowerCase().includes(q)||gr.s.some(x=>x.toLowerCase().includes(q)));
+ el.innerHTML=visiveis.length?visiveis.map(gr=>{
+   const subs=q?gr.s.filter(x=>x.toLowerCase().includes(q)||gr.g.toLowerCase().includes(q)):gr.s;
+   return '<div class="grupo"><h3>'+esc(gr.g)+'</h3><div class="chips">'+
+     subs.map(s=>{
+       const usado=b.seq.some(x=>x.key===gr.g+'|'+s);
+       return '<span class="chip '+(usado?'used':'')+'" onclick="addB('+i+',\''+esc(gr.g+'|'+s)+'\')">'+esc(s)+'</span>';
+     }).join('')+'</div></div>';
+ }).join(''):'<p class="hint">nada encontrado com esse filtro…</p>';
+ renderTrayBloco(i);
+}
+function renderTray(){
+ const rot=rotulos(seq1);
+ $('tray1').innerHTML=seq1.length
+  ? seq1.map((s,i)=>'<span class="tag"><span class="n">'+(i+1)+'</span>'+esc(rot[i])+'<button title="tirar este" onclick="rm('+i+',1)">✕</button></span>').join('')
+  : '<span class="small">nada clicado ainda — a sequência começa no canal 1…</span>';
+}
+function renderTrayBloco(i){
+ const b=blocos[i];const alvo=$('tb'+i);if(!alvo)return;
+ const rot=rotulos(b.seq);
+ alvo.innerHTML=(b.dim==='sim'?'<span class="tag virtual">Dimmer Virtual • não ocupa canal real</span>':'')
+  +(b.seq.length
+    ? b.seq.map((s,j)=>'<span class="tag"><span class="n">'+(j+1)+'</span>'+esc(rot[j])+'<button title="tirar este" onclick="rmB('+i+','+j+')">✕</button></span>').join('')
+    : (b.dim==='sim'?'':'<span class="small">nada clicado ainda — essa sequência vira os canais de cada pixel…</span>'));
+}
+function add(k){
+ if(seq1.some(s=>s.key===k))return;
+ const p=k.split('|');
+ seq1.push({key:k,grp:p[0],sub:p.slice(1).join('|')});
+ renderPaleta();atualizar();
+}
+function rm(i){
+ seq1.splice(i,1);
+ renderPaleta();atualizar();
+}
+function addB(i,k){
+ const b=blocos[i];
+ if(b.seq.some(s=>s.key===k))return;
+ const p=k.split('|');
+ b.seq.push({key:k,grp:p[0],sub:p.slice(1).join('|')});
+ renderBlocos();atualizar();
+}
+function rmB(i,j){
+ blocos[i].seq.splice(j,1);
+ renderBlocos();atualizar();
+}
+
+/* ---------- construtor multi-cluster — igual Instance Manager da MA2 ---------- */
+function addBloco(tipo){
+ const npx=blocos.filter(b=>b.tipo==='pixel').length;
+ blocos.push({tipo:tipo,nome:tipo==='master'?'Pixel Master':(npx===0?'Pixel RGB':(npx===1?'Fita LED':'Módulo '+(npx+1))),dim:null,seq:[],qtd:8,paleta:false});
+ renderBlocos();atualizar();
+}
+function rmBloco(i){blocos.splice(i,1);renderBlocos();atualizar();}
+function mvBloco(i,d){const j=i+d;if(j<0||j>=blocos.length)return;const t=blocos[i];blocos[i]=blocos[j];blocos[j]=t;renderBlocos();}
+function setBNome(i,v){blocos[i].nome=(v||'').trim()||'Pixel';renderBlocos();}
+function setBDim(i,v){blocos[i].dim=v;renderBlocos();atualizar();}
+function setQtd(i,d){const b=blocos[i];b.qtd=Math.min(64,Math.max(1,(b.qtd||1)+d));renderBlocos();atualizar();}
+function togglePaletaBloco(i){blocos[i].paleta=!blocos[i].paleta;renderBlocos();}
+function calcMapa(){
+ let canal=1;const linhas=[];let clusters=0,viuMaster=false;
+ blocos.forEach((b,bi)=>{
+  const n=b.seq.length;
+  if(b.tipo==='master'){
+   if(n)linhas.push({tipo:'master',b:bi,de:canal,ate:canal+n-1,cont:viuMaster});
+   if(!viuMaster)clusters++;
+   viuMaster=true;
+   canal+=n;
+  }else{
+   if(!n)return;
+   for(let k=1;k<=b.qtd;k++){linhas.push({tipo:'pixel',b:bi,nome:b.nome,px:k,de:canal,ate:canal+n-1});canal+=n;clusters++;}
+  }
+ });
+ return {linhas:linhas,total:canal-1,clusters:clusters};
+}
+function renderBlocos(){
+ const alvo=$('listaBlocos');
+ if(!blocos.length){alvo.innerHTML='<p class="hint">Nenhum bloco ainda — o <b>Pixel Master</b> entra sozinho quando você digita a quantidade de clusters 🙂</p>';renderMapa();return;}
+ const m=calcMapa();
+ let h='';
+ blocos.forEach((b,i)=>{
+  const ls=m.linhas.filter(l=>l.b===i);
+  let rng='⚠ escolha os atributos deste bloco';
+  if(ls.length){
+   const de=ls[0].de,ate=ls[ls.length-1].ate;
+   rng='canais '+(de===ate&&ls.length===1?de:de+'–'+ate)+(b.tipo==='pixel'?' • '+b.qtd+' × '+b.seq.length+' canais':(i>0?' • continuação':''));
+  }
+  h+='<div class="bloco">'
+   +'<div class="bcab">'
+   +'<span class="btipo '+(b.tipo==='master'?'master':'')+'">'+(b.tipo==='master'?'PIXEL MASTER':'MÓDULO DE PIXEL')+'</span>'
+   +(b.tipo==='pixel'?'<input class="bnomein" value="'+esc(b.nome)+'" onchange="setBNome('+i+',this.value)">':(i>0?'<span class="small">continuação do master</span>':''))
+   +'<span class="bch">'+esc(rng)+'</span>'
+   +'<span class="bctrl">'
+   +'<button class="mini2" title="subir" onclick="mvBloco('+i+',-1)">↑</button>'
+   +'<button class="mini2" title="descer" onclick="mvBloco('+i+',1)">↓</button>'
+   +'<button class="mini2 del" title="apagar bloco" onclick="rmBloco('+i+')">✕</button>'
+   +'</span></div>'
+   +'<div class="pergunta" style="margin-top:10px">'
+   +'<div><b>Tem dimmer digital?</b><br><span class="small">SIM = dimmer virtual (não ocupa canal real) — igual no teu RGB e na fita LED</span></div>'
+   +'<div class="row"><button class="btn mini '+(b.dim==='sim'?'ativo':'')+'" onclick="setBDim('+i+',\'sim\')">SIM</button>'
+   +'<button class="btn mini '+(b.dim==='nao'?'ativo':'')+'" onclick="setBDim('+i+',\'nao\')">NÃO</button></div>'
+   +'</div>'
+   +(b.tipo==='pixel'?'<div class="row" style="margin-top:10px"><span class="small">Quantos pixels desse tipo?</span><span class="stepper"><button onclick="setQtd('+i+',-1)">−</button><b>'+b.qtd+'</b><button onclick="setQtd('+i+',1)">＋</button></span></div>':'')
+   +'<button class="btn mini" style="margin-top:10px" onclick="togglePaletaBloco('+i+')">'+(b.paleta?'▲ fechar a paleta':'🎚️ escolher atributos deste bloco')+'</button>'
+   +(b.paleta
+     ?'<div style="margin-top:8px"><input type="text" class="filtro" id="fb'+i+'" placeholder="🔍 filtrar atributo… (ex.: rgb, dim, shutter)" oninput="renderPaletaBloco('+i+')"><div id="pb'+i+'"></div><div class="tray" id="tb'+i+'"></div><div class="row" style="margin-top:12px"><button class="btn gold" onclick="togglePaletaBloco('+i+')">✅ Pronto — atributos escolhidos</button></div></div>'
+     :'')
+   +'</div>';
+ });
+ alvo.innerHTML=h;
+ blocos.forEach((b,i)=>{if(b.paleta)renderPaletaBloco(i);});
+ renderMapa();
+}
+function renderMapa(){
+ const alvo=$('mapaCanais');if(!alvo)return;
+ if(!blocos.length||+($('inst').value||0)===0){alvo.style.display='none';return;}
+ alvo.style.display='block';
+ const m=calcMapa();
+ let h='<h3>🧩 Mapa de canais — como vai ficar na Instance Manager</h3>';
+ m.linhas.forEach(l=>{
+  const rng=l.de===l.ate?String(l.de):l.de+'–'+l.ate;
+  if(l.tipo==='master'){
+   const b=blocos[l.b];
+   h+='<div class="ln"><b>'+rng+'</b><span class="pxm">PIXEL MASTER'+(l.cont?' • CONT.':'')+'</span><span class="small">'+esc(rotulos(b.seq).join(' • '))+'</span></div>';
+  }else{
+   const b=blocos[l.b];
+   h+='<div class="ln"><b>'+rng+'</b><span class="pxa">'+esc(l.nome)+' '+l.px+'</span><span class="small">'+(b.dim==='sim'?'<span class="vtag">DIM VIRTUAL</span>':'')+esc(rotulos(b.seq).join(' • '))+'</span></div>';
+  }
+ });
+ const f=+($('foot').value||0);
+ const bate=(f===m.total&&m.total>0)?' <span class="bateu">✅ bate com o footprint '+f+'!</span>':((f>0&&f!==m.total)?' <span class="small">(footprint digitado: '+f+' — o mapa deu '+m.total+')</span>':'');
+ h+='<div class="ln tot">🗺️ <b>'+m.total+'</b>&nbsp;canais no total • '+m.clusters+' clusters'+bate+'</div>';
+ alvo.innerHTML=h;
+}
+function atualizar(){
+ const f=+($('foot').value||0), ins=+($('inst').value||0);
+ const clu=ins>0;
+ $('zonaClusters').style.display=clu?'block':'none';
+ $('cardPrinc').style.display=clu?'none':'block';
+ if(clu&&!blocos.length){addBloco('master');return;}
+ $('btnBuscar').disabled=!(f>0&&(clu?(blocos.length&&blocos.every(b=>b.seq.length>0)):(seq1.length>0)));
+ let r='';
+ if(f>0)r='footprint: '+f+' canais';
+ if(!clu&&seq1.length)r+=' • principais: '+seq1.length;
+ if(clu&&blocos.length){const m=calcMapa();r+=' • clusters: '+m.clusters+' • mapa: '+m.total+' canais';}
+ $('resumoCanais').textContent=r;
+ const rp=rotulos(seq1);
+ $('resumoPrinc').textContent=seq1.length?(seq1.length+' escolhido(s): '+rp.slice(0,6).join(', ')+(rp.length>6?' … +'+(rp.length-6):'')):'nenhum atributo escolhido ainda — clique no menu pra abrir';
+ renderResumoClu();
+}
+function renderResumoClu(){
+ const ins=+($('inst').value||0);
+ if(!ins||!blocos.length){$('resumoClu').textContent='nenhum cluster montado ainda — clique no menu pra abrir';return;}
+ const m=calcMapa();
+ const partes=blocos.map((b,i)=>(b.tipo==='master'?(i>0?'Pixel Master (continuação)':'Pixel Master')+' ('+b.seq.length+' canais)':esc(b.nome)+' ×'+b.qtd+' ('+b.seq.length+' canais/pixel)'));
+ $('resumoClu').textContent=m.clusters+' clusters: '+partes.join(' → ')+' • '+m.total+' canais no total';
+}
+function toggleCard(id){$(id).classList.toggle('fechado');}
+function fecharCard(id){$(id).classList.add('fechado');atualizar();}
+function resetCanais(){
+ seq1=[];blocos=[];origem='canais';
+ $('foot').value='';$('inst').value='';
+ $('cardPrinc').classList.add('fechado');$('cardClu').classList.add('fechado');
+ $('filtro1').value='';
+ renderPaleta();renderBlocos();atualizar();ir('t2');
+}
+
+/* ---------- motor REAL (API do LIGHT) ---------- */
+let listaAtual=[],pollTimer=null,ultNarr='';
+function animarBarra(bar,plbl,alvo){
+ let cur=parseInt(plbl.textContent)||0;
+ const passo=Math.max(1,Math.round((alvo-cur)/14));
+ const t=setInterval(()=>{cur=Math.min(alvo,cur+passo);plbl.textContent=cur+'%';bar.style.width=cur+'%';if(cur>=alvo)clearInterval(t);},45);
+}
+let detIni=0,detUlt=null,detVel=[];
+function toggleDet(){
+ const a=$('winDet').classList.toggle('aberto');
+ $('winToggle').classList.toggle('aberto',a);
+ $('winToggleTxt').textContent=a?'Menos detalhes':'Mais detalhes';
+}
+function fmtTempo(s){s=Math.max(0,Math.round(s));return s<60?s+' s':Math.floor(s/60)+' min '+(s%60)+' s';}
+function atualizarDetalhes(st){
+ const agora=Date.now()/1000;
+ if(!detIni)detIni=agora;
+ $('dOnde').textContent=st.fonte||'—';
+ $('dArq').textContent=st.atual||'—';
+ $('dItens').textContent=st.total>0?(st.scanned.toLocaleString('pt-BR')+' de '+st.total.toLocaleString('pt-BR')):'—';
+ if(detUlt&&st.scanned>=detUlt.n&&agora>detUlt.t){
+  const v=(st.scanned-detUlt.n)/(agora-detUlt.t);
+  detVel.push(v);if(detVel.length>40)detVel.shift();
+  $('dVel').textContent=Math.round(v).toLocaleString('pt-BR')+' arquivos/s';
+  const mx=Math.max(1,...detVel);
+  $('winGraf').innerHTML=detVel.map(x=>'<i style="height:'+Math.max(4,Math.round(100*x/mx))+'%"></i>').join('');
+ }
+ detUlt={n:st.scanned,t:agora};
+ $('dTempo').textContent=fmtTempo(agora-detIni);
+}
+function narr(txt){
+ if(!txt||txt===ultNarr)return;
+ ultNarr=txt;
+ $('winStatus').textContent=txt;
+ const log=$('log');
+ const d=document.createElement('div');d.textContent=txt;log.appendChild(d);
+ requestAnimationFrame(()=>d.classList.add('on'));
+}
+function pararPoll(){if(pollTimer){clearInterval(pollTimer);pollTimer=null;}}
+function iniciarPoll(){
+ pararPoll();
+ pollTimer=setInterval(async()=>{
+  try{
+   const r=await fetch('/api/p3/status');
+   const st=await r.json();
+   narr(st.narrativa);
+   if(st.total>0){
+    const p=st.pronto?100:Math.min(99,Math.max(3,Math.round(100*st.scanned/st.total)));
+    $('barra').style.width=p+'%';$('pct').textContent=p+'% concluído';
+   }
+   atualizarDetalhes(st);
+   if(st.pronto){pararPoll();$('barra').classList.remove('anim');resolverFim(st);}
+  }catch(e){}
+ },400);
+}
+async function mandarBusca(pedido,passoExtra){
+ ir('t3');
+ const log=$('log');log.innerHTML='';ultNarr='';
+ $('barra').style.width='0%';$('pct').textContent='0% concluído';
+ $('barra').classList.add('anim');$('winStatus').textContent='Preparando a busca...';
+ detIni=0;detUlt=null;detVel=[];$('winGraf').innerHTML='';
+ try{
+  const r=await fetch('/api/p3/buscar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(pedido)});
+  const j=await r.json();
+  if(!j.ok){pararPoll();alert(j.erro||'não deu pra buscar');ir('t2');return;}
+  if(passoExtra)narr(passoExtra);
+  iniciarPoll();
+ }catch(e){
+  pararPoll();
+  narr('não consegui falar com o LIGHT — ele está aberto?');
+ }
+}
+function montarPedidoCanais(){
+ const multi=+($('inst').value||0)>0&&blocos.length>0;
+ const pedido={modo:'canais',
+   footprint:+($('foot').value||0),
+   instances:+($('inst').value||0)};
+ if(multi){
+  pedido.blocos=blocos.map(b=>({tipo:b.tipo,nome:b.nome,dim:b.dim,qtd:b.qtd,seq:b.seq.map(s=>s.key)}));
+ }else{
+  pedido.sequencia=seq1.map(s=>s.key);
+ }
+ return {pedido:pedido,multi:multi};
+}
+function buscarCanais(){
+ const {pedido,multi}=montarPedidoCanais();
+ if(!pedido.footprint){alert('Digita a quantidade de canais (footprint) 🙂');return;}
+ const desc=multi?blocos.map((b,i)=>(b.tipo==='master'?(i>0?'master continuação':'1 master'):(b.qtd+'× '+b.nome))).join(' + '):'';
+ mandarBusca(pedido,desc?('🧩 Montando os clusters ('+desc+') e comparando com a Instance Manager…'):null);
+}
+function buscarNome(){
+ origem='nome';
+ const q=($('nomeQ').value||'').trim();
+ if(!q){alert('Escreve parte do nome 🙂');return;}
+ mandarBusca({modo:'nome',nome:q});
+}
+function resolverFim(st){
+ if(st.fase==='erro'){narr('deu ruim: '+(st.erro||''));return;}
+ if(st.fase==='nada'||!(st.resultados||[]).length){ir('t7');return;}
+ mostrarResultados(st);
+}
+function mostrarResultados(st){
+ const lista=st.resultados||[];
+ const perfeito=(lista[0]||{}).nota>=100;
+ $('resTitulo').textContent=perfeito?'🎉 Achei! 100% de match:':(st.aproximados?'🔎 Os mais parecidos que encontrei:':'🔎 Achei essas opções com as informações que você me passou:');
+ $('resSub').textContent=perfeito
+   ?'A busca parou no primeiro match perfeito — nem continuei procurando ⚡'
+   :(st.aproximados?('Nenhum passou de 80%. Estes '+lista.length+' são os mais parecidos com o que você montou — confira os canais antes de usar.')
+     :lista.length+' aparelho(s) entre 80% e 95% — parei a busca aqui pra economizar teu tempo ⚡');
+ let rs='';
+ const {pedido,multi}=montarPedidoCanais();
+ if(origem==='nome')rs='';
+ else if(multi){const m=calcMapa();rs='Montagem: '+blocos.map((b,i)=>(b.tipo==='master'?(i>0?'master cont.':'master'):(b.nome+' ×'+b.qtd))+' ('+b.seq.length+' ch)').join(' + ')+' = '+m.total+' canais • '+m.clusters+' clusters';}
+ else if(seq1.length)rs='Sua sequência: '+rotulos(seq1).join(' → ');
+ $('resSeq').textContent=rs;
+ $('listaRes').innerHTML=lista.map((r,i)=>'<div class="res" onclick="abrir(\''+r.id+'\')"><div><div class="nm">'+(r.multi?'🧩 ':'')+esc(r.nome)+(r.nome_curto&&r.nome_curto!==r.nome?' <span class="small">('+esc(r.nome_curto)+')</span>':'')+'</div><div class="mn">'+esc(r.fabricante||'—')+' • '+r.canais+' canais • '+r.instances+' cluster(s) • '+esc(r.fonte_rotulo||'')+'</div></div><div class="badge '+(r.nota===100?'b100':'bok')+'">'+r.nota+'%</div></div>').join('');
+ listaAtual=lista;
+ ir('t4');
+}
+let detalheAtual=null;
+function renderDetalhe(f){
+ if(f.view&&f.view.length){
+  let h='';
+  f.view.forEach(b=>{
+   if(b.tipo==='master'){
+    h+='<div class="ln cab2">— PIXEL MASTER'+(b.cont?' • continuação':'')+' • canais '+b.de+(b.de===b.ate?'':'–'+b.ate)+' —</div>';
+    b.canais.forEach((c,k)=>h+='<div class="ln"><b>'+(b.de+k)+'</b><span>'+esc(c.label)+'</span></div>');
+   }else{
+    h+='<div class="ln cab2">— '+esc(b.nome).toUpperCase()+' ×'+b.qtd+' • dimmer '+(b.dim_virtual?'<span class="vtag">VIRTUAL</span> (não ocupa canal real)':'real')+' —</div>';
+    let c0=b.de;
+    for(let k=1;k<=b.qtd;k++){
+     const fim=c0+b.ch-1;
+     h+='<div class="ln"><b>'+(c0===fim?c0:c0+'–'+fim)+'</b><span>'+esc(b.nome)+' '+k+': '+b.canais.map((c,j)=>(j+1)+' '+esc(c.label)).join(' • ')+'</span></div>';
+     c0=fim+1;
+    }
+   }
+  });
+  return h;
+ }
+ return (f.linhas||[]).map(l=>'<div class="ln"><b>'+l.pos+'</b><span>'+(l.nome?esc(l.nome)+' — ':'')+esc(l.attr)+'</span></div>').join('');
+}
+async function abrir(fid){
+ try{
+  const r=await fetch('/api/p3/detalhe?id='+encodeURIComponent(fid));
+  const j=await r.json();
+  if(!j.ok){alert('não achei o detalhe desse fixture');return;}
+  const f=j.fixture;detalheAtual=f;
+  $('mTitulo').textContent=f.nome||'Fixture';
+  $('mSub').textContent=(f.fabricante?f.fabricante+' • ':'')+f.canais+' canais • '+f.instances+' cluster(s)'+(f.vdim?' • tem dimmer virtual':'');
+  $('mSeq').innerHTML=renderDetalhe(f);
+  $('modal').classList.add('on');
+ }catch(e){alert('não consegui pegar o detalhe');}
+}
+function fecharModal(){$('modal').classList.remove('on');}
+async function baixar(){
+ if(!detalheAtual)return;
+ const fid=detalheAtual.id;
+ fecharModal();ir('t5');
+ $('barra2').style.width='0%';$('pct2').textContent='0%';
+ const msgs=['estamos preparando seu fixture ⚙️','renomeando fabricante para LIGHT ASSISTENTE…','ajustando short name…','salvando na pasta Downloads do Windows 📁'];
+ $('t5txt').textContent=msgs[0];
+ let p=0;
+ const t=setInterval(()=>{p=Math.min(100,p+4);$('pct2').textContent=p+'%';$('barra2').style.width=p+'%';
+   if(p>=40)$('t5txt').textContent=msgs[1];if(p>=70)$('t5txt').textContent=msgs[2];if(p>=95)$('t5txt').textContent=msgs[3];},130);
+ let j=null;
+ try{
+  const r=await fetch('/api/p3/baixar?id='+encodeURIComponent(fid));
+  j=await r.json();
+ }catch(e){}
+ await espera(1500);
+ clearInterval(t);
+ if(j&&j.bloqueio_plano){ir('t4');alert(j.erro);return;}
+ if(!j||!j.ok){ir('t4');alert((j&&j.erro)?('deu ruim no download: '+j.erro):'não consegui salvar o arquivo');return;}
+ $('t6paths').innerHTML=(j.caminhos||[]).map(c=>'<div class="pasta">📁 '+esc(c)+'</div>').join('');
+ $('t6nome').textContent=(j.fixture||j.nome||'—')+(j.canais?' ('+j.canais+' canais)':'');
+ ir('t6');
+}
+
+/* init */
+renderPaleta();renderBlocos();atualizar();
+</script>
+<script>
+/* site: "Fechar"/"OK — sair" voltam ao começo (não há LIGHT para fechar) */
+function fecharTudo(){resetCanais();ir('t1')}
+</script>
+</body>
+</html>

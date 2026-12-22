@@ -1,0 +1,1480 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- GERADO por ferramentas/gerar_rede_html.py a partir de Documentacao/GERENCIADOR_REDE.html: não editar aqui -->
+<title>Gerenciador de Rede LIGHT</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Prévia v2 (dono 27/11): máscara no cartão, linhas verdes com barrinhas andando / vermelhas tracejadas,
+   cartões pulsando pelo estado, cor e reação de cada aparelho, switch com estado, software externo
+   (Resolume etc.), legenda e histórico para análise. Tela do LIGHT: escura, âmbar/ciano da MA2. */
+:root {
+  --bg: #0a0c10; --painel: #11151b; --painel2: #161b22; --linha: #242c36; --texto: #d9dfe6; --fraco: #8592a0;
+  --ambar: #ffb627; --ciano: #3fc8e8; --magenta: #e05ae0; --verde: #2fd07a; --amarelo: #f2c230; --vermelho: #ff5a52;
+  --ma-azul: #1f2fb8; --ma-celula: #2a2d32;
+  --f-titulo: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
+  --f-texto: "Inter", system-ui, sans-serif;
+  --f-dado: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  color-scheme: dark;
+}
+[hidden] { display: none !important; }      /* dono 29/11: Configurar e Monitorar apareciam juntos (grid vencia o hidden) */
+body { background: var(--bg); color: var(--texto); font-family: var(--f-texto); font-size: 14px; line-height: 1.5; margin: 0; }
+.pagina { max-width: 1240px; margin: 0 auto; padding-block: 18px 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 16px; }
+.sub { padding: 0 !important; }
+h1 { font-family: var(--f-titulo); font-size: 1.9rem; letter-spacing: .05em; text-transform: uppercase; color: var(--ambar); margin: 0; }
+h2 { font-family: var(--f-titulo); font-size: 1.2rem; letter-spacing: .07em; text-transform: uppercase; margin: 0 0 10px; font-weight: 600; }
+h3 { font-family: var(--f-titulo); font-size: 1rem; letter-spacing: .06em; text-transform: uppercase; margin: 14px 0 6px; color: var(--fraco); font-weight: 600; }
+p { margin: 0 0 8px; max-width: 72ch; }
+.topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
+.nota-topo { color: var(--fraco); font-size: 12.5px; }
+.caixa { background: var(--painel); border: 1px solid var(--linha); border-radius: 8px; padding: 14px; min-width: 0; }
+button, select { font: 600 13px var(--f-texto); color: var(--texto); background: #1b2129; border: 1px solid #303a46;
+  border-radius: 6px; padding: 8px 14px; cursor: pointer; }
+button:hover { border-color: var(--ambar); color: var(--ambar); }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--ciano); outline-offset: 2px; }
+.bt-principal { background: var(--ambar); color: #1a1205; border-color: var(--ambar); }
+.bt-principal:hover { color: #1a1205; filter: brightness(1.08); }
+.bt-perigo:hover { border-color: var(--vermelho); color: var(--vermelho); }
+.lancador { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.bt-rede { font-family: var(--f-titulo); font-size: 1.15rem; letter-spacing: .08em; padding: 10px 18px;
+  border: 1px solid var(--ciano); color: var(--ciano); background: #0e1a20; }
+.menu { display: flex; gap: 8px; flex-wrap: wrap; }
+.menu button[aria-pressed="true"] { background: var(--ciano); color: #031317; border-color: var(--ciano); }
+/* configurar */
+#tabIps input.ipEd { width: 140px; font: inherit; color: inherit; background: rgba(0,0,0,.25); border: 1px solid rgba(170,182,195,.35); border-radius: 4px; padding: 3px 6px; }
+#tabIps input.ipEd:focus { outline: 2px solid #3fa9f5; }
+#tabIps input.ipEd.ruim { border-color: #ff5b5b; }
+.assist { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+@media (max-width: 860px) { .assist { grid-template-columns: minmax(0, 1fr); } }
+.classes { display: grid; gap: 8px; }
+.classe { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 10px; align-items: center; padding: 10px 12px;
+  border: 1px solid var(--linha); border-radius: 6px; cursor: pointer; background: var(--painel2); }
+.classe:has(input:checked) { border-color: var(--ambar); box-shadow: inset 0 0 0 1px var(--ambar); }
+.classe b { font-family: var(--f-titulo); font-size: 1.05rem; letter-spacing: .05em; }
+.classe span { grid-column: 2; font-family: var(--f-dado); font-size: 12px; color: var(--fraco); }
+.qtds { display: grid; gap: 6px; }
+.qtd { display: grid; grid-template-columns: minmax(0, 1fr) 84px; gap: 10px; align-items: center; padding: 6px 10px;
+  border: 1px solid var(--linha); border-radius: 6px; background: var(--painel2); }
+.qtd small { display: block; color: var(--fraco); font-size: 11.5px; }
+.qtd input { width: 100%; box-sizing: border-box; font: 600 15px var(--f-dado); text-align: center; background: #0c1015; color: var(--ambar);
+  border: 1px solid #3a4552; border-radius: 4px; padding: 5px 4px; }
+.qtd input[type="checkbox"] { width: 20px; height: 20px; justify-self: center; accent-color: var(--ambar); }
+.qtd .fixo { font: 600 15px var(--f-dado); color: var(--fraco); text-align: center; }
+.qtds.duas { grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
+/* passo a passo (dono 29/11): uma pergunta por tela */
+.passos { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px; }
+.passos button { display: inline-flex; align-items: center; gap: 8px; font-weight: 500; color: var(--fraco); }
+.passos button i { font: 600 12px var(--f-dado); font-style: normal; width: 22px; height: 22px; border-radius: 50%;
+  display: inline-grid; place-items: center; border: 1px solid currentColor; }
+.passos button.feito { color: var(--texto); }
+.passos button.feito i { background: #1f5c3b; border-color: var(--verde); color: var(--verde); }
+.passos button[aria-current="step"] { color: #1a1205; background: var(--ambar); border-color: var(--ambar); }
+.passos button[aria-current="step"] i { border-color: #1a1205; background: none; color: #1a1205; }
+.passos button:disabled { opacity: .45; cursor: not-allowed; }
+.nav-passos { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: space-between; }
+.nav-passos .dica { flex: 1 1 200px; text-align: center; }
+.linhas-cfg { display: grid; gap: 6px; margin-top: 10px; }
+.lcfg { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto 84px; gap: 10px; align-items: center; padding: 6px 10px;
+  border: 1px solid var(--linha); border-left: 4px solid var(--cor, #5b9dff); border-radius: 6px; background: var(--painel2); }
+.lcfg .n { font: 600 12px var(--f-dado); color: var(--fraco); text-align: center; }
+.lcfg input { box-sizing: border-box; width: 100%; background: #0c1015; color: var(--texto); border: 1px solid #3a4552;
+  border-radius: 4px; padding: 5px 8px; font: 500 13px var(--f-texto); }
+.lcfg input[type="number"] { font: 600 15px var(--f-dado); color: var(--ambar); text-align: center; }
+.lcfg small { color: var(--fraco); font-size: 12px; white-space: nowrap; }
+.lcfg .u { grid-column: 2 / -1; font: 11.5px var(--f-dado); color: var(--fraco); margin-top: -2px; }
+/* abas fixas no topo: Configurar x Monitorar sempre à vista */
+.lancador { position: sticky; top: 0; z-index: 20; }
+.menu#menu button { font-size: 14px; padding: 9px 18px; }
+.menu#menu button[aria-pressed="true"] { background: var(--ambar); border-color: var(--ambar); color: #1a1205; }
+.sub-titulo { font-family: var(--f-titulo); letter-spacing: .08em; color: var(--ambar); font-size: 1.1rem; margin: 0; }
+.acoes { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; align-items: center; }
+.rolar { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+th, td { padding: 5px 9px; text-align: left; border-bottom: 1px solid var(--linha); white-space: nowrap; }
+th { font-family: var(--f-titulo); letter-spacing: .06em; text-transform: uppercase; color: var(--fraco); font-weight: 600; font-size: 13px; }
+td.ip { font-family: var(--f-dado); color: var(--ambar); }
+td.dado { font-family: var(--f-dado); }
+td.num, th.num { text-align: right; font-family: var(--f-dado); }
+.etq { display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 8px; border-radius: 999px; border: 1px solid currentColor; }
+/* imitação da tela da MA2 */
+.ma { background: #000; border: 2px solid #b48a1c; border-radius: 4px; overflow: hidden; font-family: Arial, Helvetica, sans-serif; }
+.ma-barra { background: var(--ma-azul); color: #fff; padding: 6px 10px; font-size: 14px; }
+.ma-abas { display: flex; gap: 4px; padding: 6px; background: #0b0b0b; flex-wrap: wrap; }
+.ma-abas span { flex: 1 1 90px; text-align: center; padding: 6px 4px; border: 1px solid #b48a1c; border-radius: 3px; color: #cfcfcf; font-size: 13px; }
+.ma-abas span.on { color: #ffcc00; background: #1d1a10; }
+.ma table { font-family: Arial, Helvetica, sans-serif; font-size: 13px; }
+.ma th { background: #000; color: #e6e6e6; border: 1px solid #b48a1c; text-align: center; font-family: Arial, sans-serif;
+  text-transform: none; letter-spacing: 0; font-weight: 400; }
+.ma td { background: var(--ma-celula); color: #eee; border: 1px solid #444; text-align: center; }
+.ma td:first-child { background: #000; }
+.ma td.muda { background: #3a3320; color: #ffdf6b; }
+.ma-rodape { padding: 6px 10px; font-size: 12px; color: #9a9a9a; background: #0b0b0b; }
+.dica { font-size: 12.5px; color: var(--fraco); }
+.dica b { color: var(--texto); }
+.alerta { border-left: 3px solid var(--amarelo); padding: 6px 10px; background: rgba(242, 194, 48, .07); font-size: 13px; border-radius: 0 4px 4px 0; max-width: none; }
+/* monitor */
+.mon-topo { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; justify-content: space-between; }
+.chave { display: inline-flex; align-items: center; gap: 10px; font-family: var(--f-titulo); font-size: 1.1rem; letter-spacing: .08em; }
+.chave button { min-width: 88px; font-family: var(--f-titulo); font-size: 1.1rem; letter-spacing: .1em; }
+.chave button.on { background: var(--verde); border-color: var(--verde); color: #04150b; box-shadow: 0 0 14px rgba(47, 208, 122, .5); }
+.chave button.off { background: var(--vermelho); border-color: var(--vermelho); color: #1b0605; }
+.resumo { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; align-items: center; }
+.resumo b { font-family: var(--f-dado); }
+.critico { display: none; margin-top: 10px; padding: 10px 14px; border-radius: 6px; background: rgba(255, 90, 82, .14);
+  border: 1px solid var(--vermelho); color: #ffd6d3; font-weight: 600; animation: alarme 1s steps(2) infinite; }
+.critico.on { display: block; }
+@keyframes alarme { 50% { background: rgba(255, 90, 82, .32); } }
+.mapa { overflow-x: auto; }
+.mapa svg { display: block; width: 100%; min-width: 860px; height: auto; }
+.desligado svg { opacity: .4; filter: grayscale(.85); }
+.mon { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; }
+@media (max-width: 940px) { .mon { grid-template-columns: minmax(0, 1fr); } }
+/* SVG: cartões, linhas, pulsos */
+.card { cursor: pointer; }
+.card .halo { fill: none; stroke-width: 7; stroke-opacity: 0; }
+.est-verde .halo { stroke: var(--verde); animation: pulsa 2.8s ease-in-out infinite; }
+.est-info .halo { stroke: var(--magenta); animation: pulsa 1.6s ease-in-out infinite; }
+.est-ciano .halo { stroke: #3fc8e8; animation: pulsa 1.6s ease-in-out infinite; }
+.est-amarelo .halo { stroke: var(--amarelo); animation: pulsa 1.4s ease-in-out infinite; }
+.est-vermelho .halo { stroke: var(--vermelho); animation: pulsaForte .7s ease-in-out infinite; }
+@keyframes pulsa { 50% { stroke-opacity: .32; } }
+@keyframes pulsaForte { 50% { stroke-opacity: .6; } }
+.card.sel .moldura { stroke-dasharray: 5 4; stroke-width: 2.5; }
+.selo-halo { transform-box: fill-box; transform-origin: center; animation: anel 1.9s ease-out infinite; }
+.est-vermelho .selo-halo { animation-duration: .8s; }
+.est-cinza .selo-halo { animation: none; opacity: 0; }
+@keyframes anel { from { transform: scale(1); opacity: .75; } to { transform: scale(2.7); opacity: 0; } }
+.fluxo { fill: none; stroke-width: 4; stroke-linecap: round; stroke-dasharray: 9 13; animation: chega 1s linear infinite; }
+.fluxo.sai { animation-name: sai; }
+.fluxo.lento { animation-duration: 2.3s; opacity: .8; }
+@keyframes chega { to { stroke-dashoffset: -22; } }
+@keyframes sai { to { stroke-dashoffset: 22; } }
+.pisca { animation: piscaLinha 1.2s steps(2) infinite; }
+@keyframes piscaLinha { 50% { stroke-opacity: .25; } }
+.est-vermelho .halo { stroke-width: 12; }
+.it.vermelho { animation: itErro 1s ease-in-out infinite; }
+@keyframes itErro { 50% { background: rgba(255, 90, 82, .16); } }
+.diag { border: 1px solid; border-radius: 6px; padding: 10px 12px; display: grid; gap: 6px; font-size: 13px; }
+.diag.vermelho { border-color: var(--vermelho); background: rgba(255, 90, 82, .08); animation: caixaErro 1s ease-in-out infinite; }
+.diag.amarelo { border-color: var(--amarelo); background: rgba(242, 194, 48, .07); }
+@keyframes caixaErro { 50% { box-shadow: 0 0 0 4px rgba(255, 90, 82, .25); } }
+.diag .t { font-family: var(--f-titulo); letter-spacing: .06em; font-size: 1.05rem; }
+.diag.vermelho .t { color: var(--vermelho); } .diag.amarelo .t { color: var(--amarelo); }
+.pend { border-left: 3px solid var(--ambar); padding: 6px 10px; background: rgba(255, 182, 39, .08); font-size: 13px; margin: 0; }
+.flut { position: fixed; inset: 0; z-index: 50; display: none; place-items: center; background: rgba(0, 0, 0, .6); padding: 16px; }
+.flut.on { display: grid; }
+.flut-c { position: relative; width: min(520px, 100%); max-height: calc(100vh - 32px); overflow-y: auto; box-sizing: border-box;
+  background: #0f141a; border: 2px solid var(--ambar); border-radius: 12px; padding: 18px 18px 14px; box-shadow: 0 0 40px rgba(255, 182, 39, .15); }
+.flut-c h2 { color: var(--ambar); padding-right: 30px; }
+.flut-c ol { margin: 0 0 10px; padding-left: 20px; display: grid; gap: 4px; }
+.flut-c .dado { font-family: var(--f-dado); color: var(--fraco); }
+.fx { position: absolute; top: 10px; right: 10px; padding: 2px 9px; }
+/* lista e editor */
+.lista { display: grid; gap: 6px; }
+.it { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 7px 10px;
+  border: 1px solid var(--linha); border-left: 4px solid var(--verde); border-radius: 4px; background: var(--painel2); cursor: pointer; }
+.it:hover { border-color: #3a4552; }
+.it.sel { outline: 1px dashed var(--ambar); outline-offset: 1px; }
+.it.amarelo { border-left-color: var(--amarelo); } .it.vermelho { border-left-color: var(--vermelho); }
+.it.info { border-left-color: var(--magenta); } .it.cinza { border-left-color: #4b5563; }
+.it .bola { width: 12px; height: 12px; border-radius: 50%; background: var(--verde); }
+.it.amarelo .bola { background: var(--amarelo); } .it.vermelho .bola { background: var(--vermelho); }
+.it.info .bola { background: var(--magenta); } .it.cinza .bola { background: #4b5563; }
+.it .nome { font-weight: 600; } .it .motivo { color: var(--fraco); font-size: 12.5px; }
+.it .ip { font-family: var(--f-dado); font-size: 12px; color: var(--fraco); text-align: right; }
+.form { display: grid; gap: 8px; }
+.campo { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 10px; align-items: center; }
+.campo > span { color: var(--fraco); font-size: 12.5px; }
+.campo input[type="text"], .campo input[type="number"], .campo select, .campo textarea {
+  width: 100%; box-sizing: border-box; font: 500 13px var(--f-texto); background: #0c1015; color: var(--texto);
+  border: 1px solid #3a4552; border-radius: 4px; padding: 6px 8px; }
+.campo input.dado { font-family: var(--f-dado); color: var(--ambar); }
+.campo textarea { min-height: 48px; resize: vertical; }
+.cores { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.cores button { width: 24px; height: 24px; padding: 0; border-radius: 50%; border: 2px solid transparent; }
+.cores button[aria-pressed="true"] { border-color: #fff; }
+.cores input[type="color"] { width: 34px; height: 26px; padding: 0; border: 1px solid #3a4552; background: none; border-radius: 4px; }
+.marcas { display: grid; gap: 3px; font-size: 12.5px; }
+.marcas label { display: flex; gap: 8px; align-items: center; }
+.marcas input { accent-color: var(--ambar); }
+.add { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; padding-top: 10px; margin-top: 10px; border-top: 1px solid var(--linha); }
+/* legenda curta (dono 29/11): cor por tipo, configurável; o mapa e a legenda usam as mesmas cores */
+.legenda { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 4px 18px; }
+.leg { display: grid; grid-template-columns: 54px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 5px 0; border-bottom: 1px solid var(--linha); }
+.leg svg { width: 54px; height: 22px; overflow: visible; }
+.leg b { font-size: 13px; font-weight: 500; }
+.leg input[type="color"] { width: 30px; height: 22px; padding: 0; border: 1px solid #3a4552; background: none; border-radius: 4px; cursor: pointer; }
+.apagado { opacity: .28; }
+.it.apagado-it { opacity: .5; }
+.apagado .halo, .apagado .selo-halo { animation: none !important; opacity: 0; }
+/* histórico */
+.hist { display: grid; gap: 3px; margin-top: 6px; }
+.hl, .eixo { display: grid; grid-template-columns: minmax(90px, 150px) minmax(0, 1fr) 52px; gap: 8px; align-items: center; font-size: 12px; }
+.hl .n { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hl .fita { display: flex; height: 14px; background: #0c1015; border: 1px solid var(--linha); border-radius: 3px; overflow: hidden; }
+.hl .fita i { flex: 1 1 0; min-width: 0; }
+.hl .pc { text-align: right; font-family: var(--f-dado); color: var(--fraco); }
+.eixo { font-size: 11px; color: var(--fraco); }
+.eixo div { display: flex; justify-content: space-between; }
+.filtros { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.filtros button[aria-pressed="true"] { border-color: var(--ciano); color: var(--ciano); }
+.log { font-family: var(--f-dado); font-size: 12px; max-height: 220px; overflow-y: auto; display: grid; gap: 3px;
+  border-top: 1px solid var(--linha); padding-top: 8px; margin-top: 8px; }
+.log div { color: var(--fraco); } .log .ruim { color: var(--vermelho); } .log .atencao { color: var(--amarelo); }
+.log .bom { color: var(--verde); } .log .info { color: var(--magenta); }
+.cenarios { display: flex; flex-wrap: wrap; gap: 6px; }
+.cenarios button { font-size: 12px; padding: 6px 10px; }
+.cenarios button[aria-pressed="true"] { background: var(--vermelho); border-color: var(--vermelho); color: #1b0605; }
+/* dono 13/11: as animações ficam mesmo com "movimento reduzido" do Windows (são o próprio aviso) */
+</style>
+
+<div class="pagina">
+  <div class="topo">
+    <h1>Gerenciador de Rede LIGHT</h1>
+    <div class="nota-topo">Só leitura: o LIGHT não muda nada na rede nem na MA.</div>
+  </div>
+
+  <section class="caixa lancador" aria-label="Botão do LIGHT">
+    <button class="bt-rede" type="button" id="btRede">ArtNet / sACN</button>
+    <div class="menu" id="menu">
+      <button type="button" id="abaConf" aria-pressed="false">Configurar rede Art-Net / sACN</button>
+      <button type="button" id="abaMon" aria-pressed="true">Monitorar rede Art-Net / sACN</button>
+    </div>
+  </section>
+
+  <!-- ===================== CONFIGURAR (passo a passo, uma pergunta por tela — dono 29/11) ===================== -->
+  <div id="telaConf" class="pagina sub" hidden>
+    <nav class="caixa passos" id="passos" aria-label="Passos do Configurar">
+      <button type="button" data-p="1" aria-current="step"><i>1</i>Classe da rede</button>
+      <button type="button" data-p="2"><i>2</i>Mesas e PCs</button>
+      <button type="button" data-p="3"><i>3</i>Nodes</button>
+      <button type="button" data-p="4"><i>4</i>Softwares</button>
+      <button type="button" data-p="5"><i>5</i>IP de cada aparelho</button>
+      <button type="button" data-p="6"><i>6</i>Linhas na MA</button>
+    </nav>
+
+    <section class="caixa passo" data-p="1">
+      <h2>1 · Qual classe de rede você quer usar?</h2>
+      <div class="classes">
+        <label class="classe"><input type="radio" name="classe" id="clA" value="A" checked><b>Classe A — padrão Art-Net</b>
+          <span>exemplo 2.0.0.? · máscara 255.0.0.0</span></label>
+        <label class="classe"><input type="radio" name="classe" id="clC" value="C"><b>Classe C — rede do roteador</b>
+          <span>exemplo 192.168.0.? · máscara 255.255.255.0</span></label>
+      </div>
+      <p class="dica" style="margin-top:10px">Classe A é a faixa "oficial" do Art-Net. Classe C é a de roteador/Wi-Fi.
+        As duas funcionam: o que importa é <b>todo mundo na mesma faixa e com a mesma máscara</b>.</p>
+    </section>
+
+    <section class="caixa passo" data-p="2" hidden>
+      <h2>2 · Quais mesas e PCs entram na rede?</h2>
+      <div class="qtds">
+        <div class="qtd"><span>PC / MA master<small>a mesa que manda o show (sempre 1)</small></span><b class="fixo">1</b></div>
+        <label class="qtd"><span>PC / MA em Join session<small>backup, wing, onPC do assistente, notebook com o LIGHT</small></span><input type="number" id="qJoin" min="0" max="8" value="1"></label>
+        <label class="qtd"><span>PC / MA de bandas<small>mesas convidadas (DMX In)</small></span><input type="number" id="qBanda" min="0" max="8" value="0"></label>
+      </div>
+      <p class="dica" style="margin-top:10px"><b>Onde o LIGHT roda:</b> no PC da master (dá, mas pouco indicado, principalmente em console),
+        num PC em Join (o mais comum) ou no notebook do iluminador em Join (evento grande). Nos dois últimos ele já está contado no Join acima.</p>
+      <p class="pend" id="resumo2"></p>
+    </section>
+
+    <section class="caixa passo" data-p="3" hidden>
+      <h2>3 · Quais nodes recebem DMX?</h2>
+      <div class="qtds duas">
+        <label class="qtd"><span>Nodes Art-Net<small>quantos aparelhos</small></span><input type="number" id="qArt" min="0" max="16" value="4"></label>
+        <label class="qtd"><span>Nodes sACN<small>quantos aparelhos</small></span><input type="number" id="qSacn" min="0" max="16" value="0"></label>
+      </div>
+      <p class="dica" style="margin-top:10px">Cada node aparece abaixo: dê o nome e diga <b>quantas saídas DMX</b> ele tem (cada saída = 1 universo).</p>
+      <div class="linhas-cfg" id="cfgNodes"></div>
+      <p class="pend" id="resumo3"></p>
+    </section>
+
+    <section class="caixa passo" data-p="4" hidden>
+      <h2>4 · Algum PC com software recebe da MA?</h2>
+      <div class="qtds">
+        <label class="qtd"><span>PCs com software<small>Resolume, MADRIX, Depence… comandados pela MA</small></span><input type="number" id="qSoft" min="0" max="8" value="0"></label>
+      </div>
+      <p class="dica" style="margin-top:10px">Cada PC aparece abaixo: nome e quantos universos a MA manda para ele.</p>
+      <div class="linhas-cfg" id="cfgSoft"></div>
+      <p class="pend" id="resumo4"></p>
+    </section>
+
+    <section class="caixa passo" data-p="5" hidden>
+      <h2>5 · Plano de rede — IP de cada aparelho</h2>
+      <p class="dica">IP <b>fixo</b> em todos (nada de DHCP no show). Máscara igual em todos: <b id="mascara">255.0.0.0</b>.</p>
+      <div class="rolar"><table id="tabIps"></table></div>
+      <p class="alerta" id="ipErro" aria-live="polite"></p>
+    </section>
+
+    <section class="caixa passo" data-p="6" hidden>
+      <h2>6 · Plano para dentro da MA</h2>
+      <p class="dica">Na master: <b>Setup › Network › Network Protocols</b>. Uma linha por aparelho que recebe, sempre <b>OutputUnicast</b>
+        para o IP dele. Células em amarelo = o que você digita. Na MA o <b>Network começa em 1</b> (1 = Net 0 do Art-Net).</p>
+      <div class="ma" style="margin-top:10px">
+        <div class="ma-barra">Setup/Network/Network Protocols</div>
+        <div class="ma-abas"><span class="on">Art-Net</span><span>ETC Net2</span><span>Pathport</span><span>sACN</span><span>Shownet</span><span>Kinet1</span></div>
+        <div class="rolar"><table id="tabMaArt"></table></div>
+        <div class="ma-rodape">Ligue também <b>Art-Net Output Active</b> (botão à direita da tela).</div>
+      </div>
+      <div class="ma" style="margin-top:12px" id="blocoSacn">
+        <div class="ma-barra">Setup/Network/Network Protocols — aba sACN</div>
+        <div class="rolar"><table id="tabMaSacn"></table></div>
+        <div class="ma-rodape">sACN usa o número do universo direto (1, 2, 3…), sem Net/Subnet. Colunas da aba sACN a conferir no onPC.</div>
+      </div>
+      <p class="alerta" id="alertaRede" style="margin-top:12px"></p>
+    </section>
+
+    <div class="caixa nav-passos">
+      <button type="button" id="btVoltarP">◂ VOLTAR</button>
+      <span class="dica" id="ondeP"></span>
+      <button type="button" class="bt-principal" id="btSeguirP">SEGUIR ▸</button>
+      <button type="button" class="bt-principal" id="btGerar" hidden>CRIAR PLANO DE REDE ▸</button>
+      <button type="button" class="bt-principal" id="btConfirmar" hidden>✓ CONFIRMAR PLANO</button>
+      <span class="dica" id="confirmadoTxt" aria-live="polite"></span>
+    </div>
+  </div>
+
+  <!-- ===================== MONITORAR ===================== -->
+  <div id="telaMon" class="pagina sub">
+    <section class="caixa">
+      <div class="mon-topo">
+        <div class="chave">MONITORAR <button type="button" id="btOn" class="on">ON</button></div>
+        <div class="resumo" id="resumo"></div>
+      </div>
+      <div class="acoes">
+        <span class="dica">O que mostrar:</span>
+        <div class="menu" id="modos">
+          <button type="button" data-m="real" aria-pressed="false">● AO VIVO (rede de verdade)</button>
+          <button type="button" data-m="plano" aria-pressed="true">Comparar com o MEU plano</button>
+        </div>
+      </div>
+      <p class="dica" id="modoTxt" style="margin-top:8px"></p>
+      <div class="acoes" id="lerMaBox" hidden>
+        <button type="button" id="btAtualizar">⟳ ATUALIZAR</button>
+        <button type="button" id="btAmostra" title="Guarda o que cada node respondeu, cru, para o LIGHT aprender a marca (só leitura)">GRAVAR AMOSTRA</button>
+        <button type="button" id="btLerMa">LER A MA AGORA</button>
+        <button type="button" id="btLerMaAjuda" aria-expanded="false" title="O que este botão faz">?</button>
+        <span class="dica" id="lerMaTxt"></span>
+      </div>
+      <p class="dica" id="lerMaAjuda" hidden>Pergunta à MA, uma vez, como estão as linhas Art-Net/sACN, a sessão e o DMX if Alone.
+        Para não encher a linha de comando da master no show, o LIGHT só pergunta à MA quando abre o Monitor e quando algo
+        muda na rede (aparelho some ou volta, sACN muda). Mudou algo só na MA (ex.: desativou uma linha) e o mapa não mostrou? Clique aqui.
+        <b>⟳ ATUALIZAR</b> vai além: esquece tudo o que já foi visto e lê a rede e a MA do zero, igual a desligar e ligar o
+        Monitor. Use quando mudou o esquema da rede (ex.: Depence de Art-Net para sACN, IP trocado num aparelho).
+        Só leitura: nada é mudado na MA.</p>
+      <div class="critico" id="critico" role="alert"></div>
+      <div id="realMa"></div>
+    </section>
+
+    <section class="caixa mapa" id="caixaMapa">
+      <svg id="svg" viewBox="0 0 1000 640" role="img" aria-label="Mapa da rede: aparelhos ligados ao switch, com estado e sinal de cada um"></svg>
+    </section>
+
+    <div class="mon">
+      <section class="caixa">
+        <h2>Cada aparelho da rede</h2>
+        <p class="dica">Clique num aparelho (aqui ou no mapa) para dar nome, cor e dizer como ele reage.</p>
+        <div class="lista" id="lista"></div>
+        <div class="add">
+          <select id="novoTipo" aria-label="Tipo do aparelho novo"></select>
+          <button type="button" id="btAdd">+ ADICIONAR APARELHO</button>
+        </div>
+      </section>
+      <section class="caixa">
+        <h2 id="edTitulo">Aparelho</h2>
+        <div class="form" id="editor"></div>
+      </section>
+    </div>
+
+    <section class="caixa">
+      <div class="topo"><h2 style="margin:0">Legenda</h2>
+        <button type="button" id="btCoresPadrao">Cores padrão</button></div>
+      <p class="dica" style="margin-top:6px">Clique no quadradinho de cor para trocar: o mapa muda junto.</p>
+      <div class="legenda" id="legenda"></div>
+    </section>
+
+    <section class="caixa">
+      <div class="topo"><h2 style="margin:0">Histórico da rede</h2>
+        <div class="acoes" style="margin:0"><button type="button" id="btCsv">⇪ EXPORTAR HISTÓRICO (CSV)</button></div></div>
+      <p class="dica" style="margin-top:6px">Cada faixa é um aparelho; cada fatia é uma leitura (a cada 3 s). No LIGHT o histórico do evento inteiro fica
+        salvo no PC e vai no pacote ⇪ para analisar depois. Aqui mostra os últimos 5 minutos.</p>
+      <div class="hist" id="hist"></div>
+      <h3>Resumo para análise</h3>
+      <div class="rolar"><table id="analise"></table></div>
+      <h3>Acontecimentos</h3>
+      <div class="filtros" id="filtros">
+        <button type="button" data-f="todos" aria-pressed="true">Todos</button>
+        <button type="button" data-f="prob" aria-pressed="false">Só problemas</button>
+      </div>
+      <div class="log" id="log" aria-live="polite"></div>
+    </section>
+
+    <section class="caixa" id="secSimular">
+      <h2>Simular problema (só nesta prévia)</h2>
+      <div class="cenarios" id="cenarios"></div>
+      <p class="dica" style="margin-top:10px">O LIGHT não mede o cabo por dentro: ele vê o efeito (o aparelho some ou responde aos pedaços).
+        Unicast MA → node num switch não passa pelo PC do LIGHT; aí quem diz se está saindo DMX é o próprio node na resposta dele.</p>
+    </section>
+  </div>
+</div>
+
+<div class="flut" id="flut" role="dialog" aria-modal="true" aria-label="Aviso do LIGHT"><div class="flut-c" id="flutC"></div></div>
+
+<script>
+(function () {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const C = { verde: "#2fd07a", amarelo: "#f2c230", vermelho: "#ff5a52", magenta: "#e05ae0", cinza: "#4b5563", ambar: "#ffb627", fraco: "#8592a0", texto: "#d9dfe6" };
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const hora = () => new Date().toLocaleTimeString("pt-BR");
+
+  // tipos de aparelho: cor padrão (evita verde/amarelo/vermelho, que são do ESTADO), lado do mapa, faixa de IP
+  const TIPOS = {
+    ma:    { rot: "MA master",              cor: "#ffb627", lado: "e", ip: 11 },
+    join:  { rot: "PC/MA em Join",          cor: "#ffd27a", lado: "e", ip: 12 },
+    light: { rot: "Notebook LIGHT",         cor: "#3fc8e8", lado: "e", ip: 20 },
+    banda: { rot: "PC/MA de banda",         cor: "#e05ae0", lado: "e", ip: 31 },
+    art:   { rot: "Node Art-Net",           cor: "#5b9dff", lado: "d", ip: 101, recebe: true },
+    sacn:  { rot: "Node sACN",              cor: "#a78bfa", lado: "d", ip: 151, recebe: true },
+    soft:  { rot: "PC com software (Resolume, MADRIX…)", cor: "#f5ecd0", lado: "d", ip: 121, recebe: true },
+    outro: { rot: "Outro aparelho de rede", cor: "#9aa7b4", lado: "d", ip: 201 }
+  };
+  const PALETA = ["#ffb627", "#ffd27a", "#3fc8e8", "#5b9dff", "#a78bfa", "#e05ae0", "#f5ecd0", "#ff8fab", "#9aa7b4"];
+  const IMP = { critico: "Crítico — caiu = alarme grande na tela (+ som no LIGHT)", normal: "Normal — muda a cor e anota", registrar: "Só registrar — anota no histórico, sem alarme" };
+  const AVISOS = { cair: "parar de responder", perda: "receber aos pedaços (< 100%)", ipmasc: "IP ou máscara fora do plano", semdmx: "não chegar DMX da master" };
+
+  // rede = o que o Monitor mostra agora; meuPlano = o que o Configurar montou (dono 29/11: não se misturam)
+  let rede = null, meuPlano = null, modoAtual = "plano", seq = 0, selId = null;
+  const novoId = () => "a" + (++seq);
+  function num(id, min, max) { const v = parseInt($(id).value, 10); return Math.max(min, Math.min(max, isNaN(v) ? min : v)); }
+  const ipDe = (fim, base) => ((base || rede).classeA ? "2.0.0." : "192.168.0.") + fim;
+  function artnet(u) { const n = u - 1; return { net: Math.floor(n / 256), sub: Math.floor(n / 16) % 16, uni: n % 16 }; }
+  // MA: Subnet/Universe do Network Protocols são HEXA (0-F); digitar 12 vira F (dono 27/11)
+  const hexa = (n) => n > 9 ? `${n.toString(16).toUpperCase()} (=${n})` : String(n);
+  const unis = (it) => it.uni0 ? `U ${it.uni0}–${it.uni0 + it.qtd - 1}` : "";
+
+  function novoItem(tipo, nome, fim, extra, base) {
+    const b = base || rede;
+    return Object.assign({ id: novoId(), tipo, nome, ip: ipDe(fim, b), mascara: b.mascara, cor: TIPOS[tipo].cor,
+      uni0: 0, qtd: 0, proto: tipo === "sacn" ? "sACN" : "Art-Net", imp: "normal",
+      avisos: { cair: true, perda: true, ipmasc: true, semdmx: true }, obs: "" }, extra || {});
+  }
+
+  // ---------------- PLANO (Configurar, passo a passo) ----------------
+  // cada node com a SUA quantidade de saídas (dono 29/11): a lista cresce/diminui com a quantidade
+  const SAIDAS_PADRAO = 4;
+  const cfg = { art: [], sacn: [], soft: [] };
+  function ajustarLista(lista, qtd, nome, valor) {
+    while (lista.length < qtd) lista.push({ nome: nome(lista.length + 1), n: valor });
+    lista.length = qtd;
+  }
+  function lerCfg() {
+    ajustarLista(cfg.art, num("qArt", 0, 16), (i) => `Node Art-Net ${i}`, SAIDAS_PADRAO);
+    ajustarLista(cfg.sacn, num("qSacn", 0, 16), (i) => `Node sACN ${i}`, SAIDAS_PADRAO);
+    ajustarLista(cfg.soft, num("qSoft", 0, 8), (i) => i === 1 ? "Resolume (PC do vídeo)" : `PC software ${i}`, 1);
+  }
+  function universosDe(lista, ini) {
+    return lista.map(x => { const a = ini; ini += x.n; return [a, ini - 1]; });
+  }
+  function desenharCfg() {
+    lerCfg();
+    const linha = (tipo, x, i, faixa, rot) => `<div class="lcfg" style="--cor:${TIPOS[tipo].cor}">
+        <span class="n">${i + 1}</span><input type="text" data-cfg="${tipo}" data-i="${i}" data-k="nome" value="${esc(x.nome)}" aria-label="Nome do ${esc(TIPOS[tipo].rot)} ${i + 1}">
+        <small>${rot}</small><input type="number" min="1" max="${tipo === "soft" ? 64 : 32}" data-cfg="${tipo}" data-i="${i}" data-k="n" value="${x.n}" aria-label="${rot} do ${i + 1}">
+        <span class="u">universos ${faixa[0]}–${faixa[1]}</span></div>`;
+    const fa = universosDe(cfg.art, 1), fs = universosDe(cfg.sacn, 1 + cfg.art.reduce((s, x) => s + x.n, 0));
+    $("cfgNodes").innerHTML = cfg.art.map((x, i) => linha("art", x, i, fa[i], "saídas DMX")).join("") +
+      cfg.sacn.map((x, i) => linha("sacn", x, i, fs[i], "saídas DMX")).join("") ||
+      `<p class="dica">Nenhum node: coloque a quantidade acima.</p>`;
+    const totNodes = cfg.art.concat(cfg.sacn).reduce((s, x) => s + x.n, 0);
+    const fso = universosDe(cfg.soft, totNodes + 1);
+    $("cfgSoft").innerHTML = cfg.soft.map((x, i) => linha("soft", x, i, fso[i], "universos")).join("") ||
+      `<p class="dica">Nenhum PC com software.</p>`;
+    resumos();
+  }
+  function resumos() {
+    const tot = (l) => l.reduce((s, x) => s + x.n, 0), nodes = cfg.art.length + cfg.sacn.length;
+    $("resumo2").textContent = `Na rede: 1 master, ${num("qJoin", 0, 8)} em Join, ${num("qBanda", 0, 8)} de banda.`;
+    $("resumo3").textContent = nodes
+      ? `${nodes} node(s), ${tot(cfg.art) + tot(cfg.sacn)} universos saindo da master para eles (1–${tot(cfg.art) + tot(cfg.sacn)}).`
+      : "Nenhum node ainda.";
+    const t = tot(cfg.art) + tot(cfg.sacn), s = tot(cfg.soft);
+    $("resumo4").textContent = cfg.soft.length ? `${cfg.soft.length} PC(s) com software, ${s} universo(s) (${t + 1}–${t + s}). Total na master: ${t + s}.`
+      : `Sem software. Total na master: ${t} universos.`;
+  }
+  ["qArt", "qSacn", "qSoft", "qJoin", "qBanda"].forEach(id => $(id).addEventListener("input", () => { desenharCfg(); sujar(); }));
+  ["clA", "clC"].forEach(id => $(id).addEventListener("change", sujar));
+  [$("cfgNodes"), $("cfgSoft")].forEach(box => box.addEventListener("input", (ev) => {
+    const e = ev.target, d = e.dataset; if (!d.cfg) return;
+    const x = cfg[d.cfg][+d.i]; if (!x) return;
+    if (d.k === "n") { x.n = Math.max(1, Math.min(+e.max || 32, parseInt(e.value, 10) || 1)); }
+    else x.nome = e.value.trim() || x.nome;
+    if (d.k === "n") {      // só atualiza as faixas de universo (sem redesenhar o campo que está sendo digitado)
+      const todos = [...$("cfgNodes").querySelectorAll(".lcfg"), ...$("cfgSoft").querySelectorAll(".lcfg")];
+      const fx = universosDe(cfg.art.concat(cfg.sacn, cfg.soft), 1);
+      todos.forEach((l, i) => { if (fx[i]) l.querySelector(".u").textContent = `universos ${fx[i][0]}–${fx[i][1]}`; });
+      resumos();
+    }
+    sujar();
+  }));
+
+  function montarPlano() {
+    lerCfg();
+    const classeA = $("clA").checked;
+    const p = { classeA, mascara: classeA ? "255.0.0.0" : "255.255.255.0",
+      sw: { nome: "Switch", ip: "", cor: "#aab6c3" }, itens: [] };
+    const I = p.itens, novo = (t, n, f, x) => I.push(novoItem(t, n, f, x, p));
+    novo("ma", "MA master", 11, { imp: "critico" });
+    for (let i = 0; i < num("qJoin", 0, 8); i++) novo("join", `PC/MA Join ${i + 1}`, 12 + i);
+    for (let i = 0; i < num("qBanda", 0, 8); i++) novo("banda", `Banda ${i + 1}`, 31 + i);
+    let u = 1;
+    cfg.art.forEach((x, i) => { novo("art", x.nome, 101 + i, { uni0: u, qtd: x.n, imp: "critico" }); u += x.n; });
+    cfg.sacn.forEach((x, i) => { novo("sacn", x.nome, 151 + i, { uni0: u, qtd: x.n, imp: "critico" }); u += x.n; });
+    cfg.soft.forEach((x, i) => { novo("soft", x.nome, 121 + i, { uni0: u, qtd: x.n, obs: "recebe Art-Net da MA" }); u += x.n; });
+    return p;
+  }
+  function criarPlano() {
+    meuPlano = montarPlano(); planoSujo = false;
+    desenharTabelas();
+    if (modoAtual === "plano") usarPlano();
+  }
+  function usarPlano() {
+    if (!meuPlano) meuPlano = montarPlano();
+    rede = meuPlano;
+    selId = (rede.itens.find(i => i.tipo === "soft") || rede.itens[0]).id;
+    est = {}; hist = {};
+    tudo();
+  }
+
+  // navegação dos passos: 1–4 perguntas, 5–6 o plano pronto (só depois do CRIAR PLANO)
+  let passo = 1, planoSujo = true;
+  function sujar() { planoSujo = true; irPasso(passo); }
+  function irPasso(n) {
+    if (n > 4 && planoSujo) n = 4;
+    passo = n;
+    document.querySelectorAll("#telaConf .passo").forEach(s => { s.hidden = +s.dataset.p !== n; });
+    $("passos").querySelectorAll("button").forEach(b => {
+      const p = +b.dataset.p;
+      b.toggleAttribute("aria-current", p === n); if (p === n) b.setAttribute("aria-current", "step");
+      b.classList.toggle("feito", p < n || (p <= 4 && !planoSujo));
+      b.disabled = p > 4 && planoSujo;
+    });
+    $("btVoltarP").disabled = n === 1;
+    $("btSeguirP").hidden = n === 4 || n === 6;
+    $("btGerar").hidden = n !== 4;
+    const conf = !!(meuPlano && meuPlano.confirmado && !planoSujo);
+    $("btConfirmar").hidden = n !== 6 || conf;
+    if (!conf) $("confirmadoTxt").textContent = "";
+    $("ondeP").textContent = n <= 4 ? `Passo ${n} de 6` + (n === 4 ? " · depois o LIGHT monta o plano" : "")
+      : n === 5 ? "Passo 5 de 6 · confira os IPs (clique no IP para mudar)"
+      : conf ? "Passo 6 de 6 · plano confirmado: agora é digitar na MA" : "Passo 6 de 6 · confira e confirme o plano";
+  }
+  // editar IP no passo 5 (dono 13/12): mesma faixa da master, sem repetir, sem .0/.255
+  function ipProblema(ip, it) {
+    const m = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(ip);
+    if (!m || m.slice(1).some(x => +x > 255)) return "IP inválido: use 4 números de 0 a 255 (ex.: 2.0.0.105).";
+    const master = meuPlano.itens.find(i => i.tipo === "ma"), a = ip.split("."), b = master.ip.split(".");
+    const n = meuPlano.classeA ? 1 : 3;
+    if (it !== master && a.slice(0, n).join(".") !== b.slice(0, n).join("."))
+      return `Fora da faixa da master (${master.ip}, máscara ${meuPlano.mascara}): comece com ${b.slice(0, n).join(".")}.`;
+    if (+a[3] === 0 || +a[3] === 255) return "O último número não pode ser 0 nem 255.";
+    const outro = meuPlano.itens.find(i => i !== it && i.ip === ip);
+    if (outro) return `Este IP já é do ${outro.nome}.`;
+    return "";
+  }
+  $("tabIps").addEventListener("change", (ev) => {
+    const e = ev.target; if (!e.classList.contains("ipEd") || !meuPlano) return;
+    const it = meuPlano.itens.find(i => i.id === e.dataset.id); if (!it) return;
+    const v = e.value.trim(), erro = ipProblema(v, it);
+    $("ipErro").textContent = erro ? `${it.nome}: ${erro}` : "";
+    e.classList.toggle("ruim", !!erro);
+    if (erro) return;
+    it.ip = v; meuPlano.confirmado = false;
+    desenharTabelas(); irPasso(passo);
+    if (modoAtual === "plano") usarPlano();
+  });
+  $("btConfirmar").onclick = () => {
+    if (!meuPlano) return;
+    meuPlano.confirmado = true;
+    $("confirmadoTxt").textContent = "✓ Plano confirmado. É este que o Monitor usa em \"Comparar com o MEU plano\".";
+    irPasso(6);
+    try { anotar({ nome: "LIGHT", ip: "—", imp: "normal" }, { e: "verde", m: "plano de rede confirmado" }); } catch (e) { /* só aviso */ }
+  };
+  $("passos").addEventListener("click", (ev) => { const b = ev.target.closest("button"); if (b && !b.disabled) irPasso(+b.dataset.p); });
+  $("btVoltarP").onclick = () => irPasso(Math.max(1, passo - 1));
+  $("btSeguirP").onclick = () => irPasso(Math.min(6, passo + 1));
+
+  function desenharTabelas() {
+    const rede = meuPlano; if (!rede) return;       // as tabelas são SEMPRE do plano (Configurar)
+    $("mascara").textContent = rede.mascara;
+    let h = "<thead><tr><th>Aparelho</th><th>Tipo</th><th>IP</th><th>Máscara</th><th>Universos da MA</th><th>Protocolo</th></tr></thead><tbody>";
+    rede.itens.forEach(it => {
+      // dono 13/12: o IP dá para mudar já na criação do plano (antes só depois, no Monitor)
+      h += `<tr><td style="color:${it.cor}">${esc(it.nome)}</td><td><span class="etq" style="color:${it.cor}">${esc(TIPOS[it.tipo].rot)}</span></td>
+        <td class="ip"><input type="text" class="ipEd" data-id="${it.id}" value="${esc(it.ip)}" inputmode="decimal" spellcheck="false" aria-label="IP de ${esc(it.nome)}" title="Clique para mudar o IP"></td><td class="dado">${esc(it.mascara)}</td><td class="dado">${it.uni0 ? `${it.uni0}–${it.uni0 + it.qtd - 1}` : "—"}</td>
+        <td>${it.uni0 ? it.proto : "—"}</td></tr>`;
+    });
+    $("tabIps").innerHTML = h + "</tbody>";
+    let ma = "<thead><tr><th>Valid</th><th>Requested</th><th>Mode</th><th>Destination IP</th><th>LocalStart</th><th>Amount</th><th>Network</th><th>Subnet</th><th>Universe</th><th>Delay (ms)</th></tr></thead><tbody>";
+    const avisos = [], art = rede.itens.filter(i => i.uni0 && i.proto === "Art-Net");
+    art.forEach(it => {
+      let ini = it.uni0, resta = it.qtd;
+      while (resta > 0) {
+        const a = artnet(ini), cabe = Math.min(resta, 16 - a.uni);
+        if (cabe < resta) avisos.push(`${esc(it.nome)}: as saídas atravessam da SubNet ${a.sub} para a ${a.sub + 1}; o LIGHT separou em duas linhas.`);
+        ma += `<tr><td>Yes</td><td>Yes</td><td>OutputUnicast</td><td class="muda">${esc(it.ip)}</td><td class="muda">${ini}</td>
+          <td class="muda">${cabe}</td><td class="muda">${a.net + 1}</td><td class="muda">${hexa(a.sub)}</td><td class="muda">${hexa(a.uni)}</td><td>0.00</td></tr>`;
+        ini += cabe; resta -= cabe;
+      }
+    });
+    if (!art.length) ma += `<tr><td colspan="10">Nenhum aparelho em Art-Net</td></tr>`;
+    $("tabMaArt").innerHTML = ma + `<tr><td>New</td><td colspan="9"></td></tr></tbody>`;
+    let sa = "<thead><tr><th>Valid</th><th>Mode</th><th>Destination IP</th><th>LocalStart</th><th>Amount</th><th>sACN Universe</th><th>Priority</th></tr></thead><tbody>";
+    const sacn = rede.itens.filter(i => i.uni0 && i.proto === "sACN");
+    sacn.forEach(it => { sa += `<tr><td>Yes</td><td>OutputUnicast</td><td class="muda">${esc(it.ip)}</td><td class="muda">${it.uni0}</td>
+      <td class="muda">${it.qtd}</td><td class="muda">${it.uni0}</td><td>100</td></tr>`; });
+    $("tabMaSacn").innerHTML = sa + "</tbody>";
+    $("blocoSacn").hidden = !sacn.length;
+    const total = rede.itens.reduce((m, i) => Math.max(m, i.uni0 ? i.uni0 + i.qtd - 1 : 0), 0);
+    avisos.unshift(`Total: ${total} universos saindo da master` + (total > 16 ? " — passou de 16, por isso a Subnet sobe (regra do Art-Net)." : "."));
+    if (rede.itens.some(i => i.tipo === "soft")) avisos.push("PC com software (Resolume etc.): ligue a entrada Art-Net/sACN no programa, escolha a placa de rede com o IP do plano e libere o programa no firewall do Windows.");
+    if (rede.itens.some(i => i.tipo === "banda")) avisos.push("Bandas: cada uma em sessão PRÓPRIA (nunca Join na master), mandando Art-Net para a master (DMX In).");
+    $("alertaRede").innerHTML = avisos.map(a => "• " + a).join("<br>");
+  }
+
+  // ---------------- MONITOR: mapa ----------------
+  const NS = "http://www.w3.org/2000/svg", svg = $("svg");
+  let ligado = true, vis = {}, swVis = null, SW = { x: 500, y: 320 }, cenAtivos = new Set(), est = {}, swEst = { e: "verde" };
+  function el(tag, at, pai) { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); (pai || svg).appendChild(e); return e; }
+  function txt(x, y, t, at, pai) { const e = el("text", Object.assign({ x, y, fill: C.texto, "font-size": 12, "font-family": "Inter, sans-serif" }, at || {}), pai); e.textContent = t; return e; }
+  const MONO = { "font-family": "JetBrains Mono, monospace", "font-size": 11 };
+
+  const SW_L = 230;           // largura do cartão do centro (antes 164: o texto do roteador saía do cartão)
+  // texto que não cabe no cartão encolhe (nunca sai da moldura)
+  function caber(t, max) {
+    t.removeAttribute("textLength"); t.removeAttribute("lengthAdjust");
+    try { if (t.getComputedTextLength() > max) { t.setAttribute("textLength", max); t.setAttribute("lengthAdjust", "spacingAndGlyphs"); } }
+    catch (e) { /* fora da tela: sem medida */ }
+  }
+  function montarMapa() {
+    svg.innerHTML = ""; vis = {};
+    const esq = rede.itens.filter(i => TIPOS[i.tipo].lado === "e"), dir = rede.itens.filter(i => TIPOS[i.tipo].lado === "d");
+    const PASSO = 86, H = Math.max(560, Math.max(esq.length, dir.length) * PASSO + 60);
+    svg.setAttribute("viewBox", `0 0 1000 ${H}`);
+    SW = { x: 500, y: H / 2 };
+    const W = 228, h = 70;
+    const lugar = (lista, x) => lista.forEach((it, i) => { vis[it.id] = { x, y: H / 2 + (i - (lista.length - 1) / 2) * PASSO, it, n: i, tot: lista.length }; });
+    lugar(esq, esq.some(i => i.tipo === "banda") ? 204 : 134); lugar(dir, 866);   // espaço para a curva do DMX In
+    const camLinhas = el("g", {}), camCards = el("g", {});
+    // linhas: base (estado) + fluxo (barrinhas andando)
+    Object.values(vis).forEach(v => {
+      const e = v.x < SW.x, x1 = SW.x + (e ? -SW_L / 2 : SW_L / 2), y1 = SW.y + (v.n - (v.tot - 1) / 2) * Math.min(10, 90 / v.tot);
+      const x2 = v.x + (e ? W / 2 : -W / 2), d = `M${x1} ${y1} L${x2} ${v.y}`;
+      v.base = el("path", { d, fill: "none", "stroke-width": 3 }, camLinhas);
+      v.fluxo = el("path", { d, class: "fluxo" }, camLinhas);
+    });
+    // DMX In (dono 29/11): a banda manda para a MASTER, não para o switch -> linha própria banda → master
+    const vm = Object.values(vis).find(v => v.it.tipo === "ma");
+    Object.values(vis).filter(v => v.it.tipo === "banda" && vm).forEach(v => {
+      const xb = v.x - W / 2, xm = vm.x - W / 2, curva = Math.min(xb, xm) - 70;
+      v.dmxin = el("path", { d: `M${xb} ${v.y} C${curva} ${v.y} ${curva} ${vm.y} ${xm} ${vm.y}`, class: "fluxo", "stroke-width": 4 }, camLinhas);
+    });
+    // switch
+    const g = el("g", { class: "card", tabindex: 0 }, camCards); swVis = { g };
+    const sx = SW.x - SW_L / 2, sy = SW.y - 62;
+    swVis.halo = el("rect", { x: sx, y: sy, width: SW_L, height: 124, rx: 8, class: "halo" }, g);
+    swVis.moldura = el("rect", { x: sx, y: sy, width: SW_L, height: 124, rx: 8, fill: "#161b22", "stroke-width": 1.5, class: "moldura" }, g);
+    swVis.nome = txt(sx + 12, sy + 24, "", { "font-family": "Barlow Condensed, sans-serif", "font-size": 20, "font-weight": 700 }, g);
+    swVis.rede = txt(sx + 12, sy + 42, "", Object.assign({ fill: C.fraco }, MONO, { "font-size": 10 }), g);
+    swVis.st = txt(sx + 12, sy + 66, "", { "font-family": "Barlow Condensed, sans-serif", "font-size": 17, "font-weight": 700 }, g);
+    swVis.l1 = txt(sx + 12, sy + 86, "", Object.assign({ fill: C.fraco }, MONO, { "font-size": 9.5 }), g);
+    swVis.l2 = txt(sx + 12, sy + 102, "", Object.assign({ fill: C.fraco }, MONO, { "font-size": 9.5 }), g);
+    swVis.seloH = el("circle", { cx: sx + SW_L - 16, cy: sy + 16, r: 6, class: "selo-halo" }, g);
+    swVis.selo = el("circle", { cx: sx + SW_L - 16, cy: sy + 16, r: 6 }, g);
+    g.addEventListener("click", () => selecionar("sw"));
+    g.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); selecionar("sw"); } });
+    // cartões
+    Object.values(vis).forEach(v => {
+      const it = v.it, x = v.x - W / 2, y = v.y - h / 2;
+      const g = el("g", { class: "card", tabindex: 0 }, camCards); v.g = g;
+      v.halo = el("rect", { x, y, width: W, height: h, rx: 7, class: "halo" }, g);
+      v.moldura = el("rect", { x, y, width: W, height: h, rx: 7, fill: "#161b22", stroke: it.cor, "stroke-width": 1.6, class: "moldura" }, g);
+      v.nome = txt(x + 11, y + 20, it.nome.length > 24 ? it.nome.slice(0, 23) + "…" : it.nome, { "font-family": "Barlow Condensed, sans-serif", "font-size": 17, "font-weight": 700, fill: it.cor }, g);
+      v.l2 = txt(x + 11, y + 39, "", Object.assign({ fill: C.fraco }, MONO), g);
+      v.l3 = txt(x + 11, y + 57, "", Object.assign({ fill: C.fraco }, MONO), g);
+      v.pct = txt(x + W - 11, y + 57, "", Object.assign({ fill: C.fraco, "text-anchor": "end" }, MONO), g);
+      v.seloH = el("circle", { cx: x + W - 15, cy: y + 15, r: 6, class: "selo-halo" }, g);
+      v.selo = el("circle", { cx: x + W - 15, cy: y + 15, r: 6 }, g);
+      g.addEventListener("click", () => selecionar(it.id));
+      g.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); selecionar(it.id); } });
+    });
+    aplicar();
+  }
+
+  // ---------------- MONITOR: o que o LIGHT concluiria de cada aparelho ----------------
+  const CENARIOS = [
+    { id: "desl", rot: "Node Art-Net 2 desligado / cabo solto", alvo: () => pega("art", 1) },
+    { id: "cabo", rot: "Cabo ruim no Node Art-Net 3 (~70%)", alvo: () => pega("art", 2) },
+    { id: "masc", rot: "Máscara errada no Node sACN 1", alvo: () => pega("sacn", 0) },
+    { id: "dup", rot: "Node Art-Net 4 com o MESMO IP do 1", alvo: () => pega("art", 3) },
+    { id: "uni", rot: "Linha da MA com Universe repetido", alvo: () => pega("art", 1) },
+    { id: "ma", rot: "MA master parou de mandar DMX", alvo: () => pega("ma", 0) },
+    { id: "banda", rot: "Banda 2 mandando DMX In", alvo: () => pega("banda", 1) },
+    { id: "join", rot: "PC Join 1 caiu da sessão", alvo: () => pega("join", 0) },
+    { id: "soft", rot: "Resolume parou de responder", alvo: () => pega("soft", 0) },
+    { id: "sw", rot: "Switch desligado (ou cabo do LIGHT)", alvo: () => true }
+  ];
+  function pega(tipo, n) { return rede.itens.filter(i => i.tipo === tipo)[n]; }
+  const tem = (id) => cenAtivos.has(id);
+
+  // checagens gerais (valem para o plano e o AO VIVO): faixa e máscara
+  const ipNum = (ip) => ip.split(".").reduce((a, b) => a * 256 + (parseInt(b, 10) || 0), 0);
+  const mascNum = (m) => ipNum(m);
+  const mesmaRede = (a, b, m) => (ipNum(a) & mascNum(m)) >>> 0 === (ipNum(b) & mascNum(m)) >>> 0;
+  const redeDe = (ip, m) => { const n = (ipNum(ip) & mascNum(m)) >>> 0; return [24, 16, 8, 0].map(s => (n >>> s) & 255).join("."); };
+  // AO VIVO: o estado vem do Monitor de verdade (python -m rede.monitor --servir 8098), não de cenário
+  // REGRA VISUAL (dono 19/12): borda e linha só para problema REAL; o resto vira texto no cartão.
+  //   tracejado verde andando = OK · tracejado vermelho = erro de IP/máscara/configuração
+  //   linha interrompida + borda vermelha = perda física (sem ping, sumiu, saiu da sessão)
+  const FISICO = /SEM CONEXÃO FÍSICA|APARELHO SEM RESPOSTA|SUMIU DA REDE|NINGUÉM RESPONDE|SAIU DA SESSÃO/;
+  const SO_INFO = /NÃO SEGURA|TOCA UMA CENA|MESMO UNIVERSO|CONFERIR A LINHA|sACN CONFIGURADO|sACN DA MA NÃO CHEGA|VIVO NA REDE|VISUALIZADOR|PROGRAMA NO PC|RECEBE POR sACN|DEVE RECEBER POR sACN|IP COMPARTILHADO|ESTE IP RECEBE/;
+  function concluirReal(it) {
+    const x = it.real || { estado: "cinza", diag: [], pct: 0 };
+    const reais = x.diag.filter(d => (d.estado === "vermelho" || d.estado === "amarelo") && !SO_INFO.test(d.titulo));
+    const info = x.diag.filter(d => !reais.includes(d));
+    const fis = reais.find(d => FISICO.test(d.titulo));
+    let e = "verde", linha = "ok";
+    if (fis) { e = "vermelho"; linha = "fisica"; }
+    else if (reais.length) { e = "vermelho"; linha = "erro"; }
+    const top = fis || reais[0] || info[0];
+    const m = top ? top.titulo + (reais.length > 1 ? ` (+${reais.length - 1})` : "")
+      : (x.programa ? `programa deste PC recebendo Art-Net em ${x.ip}` : x.visualizador ? "visualizador 3D em paralelo"
+        : x.dmx === "não informa" ? "respondendo · este node não informa se recebe DMX (confira pela luz)" : "respondendo · recebendo DMX");
+    return { e, m, pct: x.pct, ip: x.ip, masc: x.mascara, linha, dir: linha === "ok" ? "chega" : null, off: false,
+      corF: C.verde, ipRuim: reais.some(d => /^IP /.test(d.titulo)), nivel: fis ? "fisico" : reais.length ? "erro" : "ok" };
+  }
+  // nome que o node não informa (ou informa só o IP) = o nome longo/fabricante, senão o aviso em texto
+  function nomeVisivel(it) {
+    const x = it.real; if (!x) return it.nome;
+    const n = String(x.nome || "").trim();
+    if (n && n !== x.ip && !/^Destino /.test(n)) return n;
+    return x.nome_longo || x.fabricante || (/^Destino /.test(n) ? n : "não informa o nome");
+  }
+  function concluir(it) {
+    if (rede.modo === "real") return concluirReal(it);
+    const r = concluirBase(it), ma = pega("ma", 0);
+    if (it.pendente && !tem("sw")) return Object.assign(r, { e: "amarelo", linha: "parada", dir: null, pct: 0,
+      m: `esperando responder no IP novo ${it.ip} (era ${it.pendente}): mude no aparelho` });
+    if (r.e !== "verde" || !ma || it === ma) return r;
+    if (!mesmaRede(it.ip, ma.ip, rede.mascara))
+      return Object.assign(r, { e: "vermelho", ipRuim: true, linha: "cortada", dir: null, pct: 0,
+        m: `IP ${it.ip} fora da faixa da master (${ma.ip}): não conversa com ela` });
+    if (it.mascara !== rede.mascara)
+      return Object.assign(r, { e: "amarelo", masc: it.mascara, m: `máscara ${it.mascara}, o resto da rede usa ${rede.mascara}: pode parar a qualquer hora` });
+    return r;
+  }
+
+  function concluirBase(it) {
+    const r ={ e: "verde", m: "", pct: null, ip: it.ip, masc: it.mascara, linha: "ok", dir: null, corF: C.verde, ipRuim: false };
+    const ma = pega("ma", 0);
+    if (tem("sw") && it.tipo !== "light") return Object.assign(r, { e: "vermelho", m: "sem resposta (o switch inteiro caiu?)", pct: 0, linha: "cortada" });
+    switch (it.tipo) {
+      case "ma":
+        if (tem("ma")) return Object.assign(r, { e: "amarelo", m: "achada, mas NÃO está mandando DMX (nenhum ArtDmx/sACN saindo dela)", linha: "parada", pct: 100 });
+        return Object.assign(r, { m: "achada · mandando DMX para os aparelhos", dir: "sai", pct: 100 });
+      case "join":
+        if (it === pega("join", 0) && tem("join")) return Object.assign(r, { e: "vermelho", m: "saiu da sessão: cabo, PC ou MA fechada", linha: "cortada", pct: 0 });
+        return Object.assign(r, { m: "em Join com a master", dir: "chega", pct: 100 });
+      case "light":
+        if (tem("sw")) return Object.assign(r, { e: "amarelo", m: "não ouve NINGUÉM: cabo do LIGHT ou switch", linha: "cortada" });
+        return Object.assign(r, { m: "escutando a rede (ArtPoll a cada 3 s)", dir: "chega" });
+      case "banda":
+        if (it === pega("banda", 1) && tem("banda")) return Object.assign(r, { e: "info", m: "MANDANDO DMX In para a master", dir: "sai", corF: C.magenta, pct: 100 });
+        return Object.assign(r, { m: "na rede, sem mandar DMX", pct: 100 });
+      case "outro":
+        return Object.assign(r, { m: "responde ao ping", pct: 100 });
+    }
+    // quem recebe (nodes e software)
+    r.pct = 100; r.dir = "chega"; r.m = `recebendo DMX · ${unis(it)}`;
+    const n1 = pega("art", 0), n4 = pega("art", 3);
+    if (it === pega("art", 1) && tem("desl")) return Object.assign(r, { e: "vermelho", m: "3 leituras sem resposta: desligado ou cabo solto", pct: 0, linha: "cortada", dir: null });
+    if (it === pega("soft", 0) && tem("soft")) return Object.assign(r, { e: "vermelho", m: "não responde: programa fechado, Art-Net desligado nele ou firewall do PC", pct: 0, linha: "cortada", dir: null });
+    if (tem("dup") && n1 && n4 && (it === n1 || it === n4))
+      return Object.assign(r, { e: "vermelho", ip: n1.ip, ipRuim: true, m: `IP repetido: ${n1.ip} está no ${it === n1 ? n4.nome : n1.nome} também (MACs diferentes)`, linha: "parcial", pct: 50 });
+    if (it === pega("art", 2) && tem("cabo")) return Object.assign(r, { e: "amarelo", m: "não recebe 100% (~70% das respostas): cabo ou conector com defeito", pct: 70, linha: "parcial" });
+    if (it === pega("sacn", 0) && tem("masc")) return Object.assign(r, { e: "amarelo", masc: "255.255.0.0", m: `máscara 255.255.0.0, o plano é ${rede.mascara}: pode parar a qualquer hora` });
+    if (it === pega("art", 1) && tem("uni")) return Object.assign(r, { e: "amarelo", m: `a MA manda os universos dele com o MESMO endereço Art-Net do ${n1 ? n1.nome : "Node 1"} (Universe errado numa linha da MA)` });
+    if (tem("ma") && ma) return Object.assign(r, { e: "amarelo", m: "responde, mas não chega DMX da master", linha: "parada", dir: null });
+    return r;
+  }
+
+  // o que liga os aparelhos (dono 29/11): switch, roteador/modem Wi-Fi ou cabo direto MA → node
+  const MEIO = { switch: "Switch", roteador: "Roteador / modem Wi-Fi", direto: "Cabo direto (sem switch)" };
+  let roteadorReal = {}, ipLocalReal = "", redeReal = "";
+  // dono 08/12: o que liga a rede existente fica lembrado e vai para o monitor (ele confere IP, faixa, marca, multicast)
+  const MEIO_KEY = "light_rede_meio_real";
+  const meioSalvo = () => { try { return JSON.parse(localStorage.getItem(MEIO_KEY) || "{}"); } catch (e) { return {}; } };
+  function mandarMeio(m) {
+    const q = `tipo=${encodeURIComponent(m.tipo || "")}&ip=${encodeURIComponent(m.ip || "")}`;
+    fetch(URL_REAL.replace(/\/leitura$/, "/apontar?" + q), { cache: "no-store" }).catch(() => {});
+  }
+  function concluirSwitch() {
+    const meio = rede.sw.tipo || "switch";
+    if (rede.modo === "real") {
+      const tot = rede.itens.length, vivos = rede.itens.filter(i => i.real && i.real.pct > 0).length;
+      if (realErro) return { e: "cinza", st: "SEM LEITURA", l1: "monitor do LIGHT fechado?", l2: "feche e abra a janela Rede" };
+      const R = roteadorReal, quem = (R.marca ? R.marca + " " : "") + (R.ip || "");
+      if (R.ip && R.conflito)
+        return { e: "vermelho", st: "IP REPETIDO", l1: `${quem}: mesmo IP de outro aparelho`, l2: "troque o IP de um dos dois" };
+      if (R.ip && !R.na_faixa)
+        return { e: "vermelho", st: "FORA DA FAIXA", l1: `${MEIO[meio].toLowerCase()} em ${quem}`, l2: "o sinal não passa por ele" };
+      if (R.ip && R.fonte === "apontado" && R.responde === false)
+        return { e: "vermelho", st: "NÃO RESPONDE", l1: `nada responde em ${R.ip}`, l2: "IP certo? ligado? cabo?" };
+      if (R.multicast === false)
+        return { e: "vermelho", st: "MULTICAST BARRADO", l1: "sACN/sessão da MA não passam", l2: "desligue IGMP/Multicast Snooping" };
+      if (tot && !vivos) return { e: "vermelho", st: "NINGUÉM RESPONDE", l1: "todos caíram juntos:", l2: `${MEIO[meio].toLowerCase()} ou cabo do LIGHT` };
+      if (R.ip) return { e: "verde", st: "OK", l1: `${vivos}/${tot} respondem · ${quem}`,
+        l2: R.dhcp ? "distribui IP (DHCP): no show, IP fixo"
+          : R.fonte === "marca" ? "achado pela marca (confira)"
+          : R.multicast ? "na faixa · multicast passa" : "na faixa da MA" };
+      return { e: "verde", st: "OK", l1: `${vivos}/${tot} aparelhos respondem`, l2: vivos === tot ? "leitura real · ArtPoll" : "a falha é do aparelho, não dele" };
+    }
+    const vivos = rede.itens.filter(i => est[i.id] && !est[i.id].off).length;
+    if (tem("sw")) return { e: "vermelho", st: "NINGUÉM RESPONDE", l1: "todos caíram juntos:", l2: `${MEIO[meio].toLowerCase()} ou cabo do LIGHT` };
+    if (meio === "roteador" && rede.sw.ip && pega("ma", 0) && !mesmaRede(rede.sw.ip, pega("ma", 0).ip, rede.mascara))
+      return { e: "vermelho", st: "FORA DA FAIXA", l1: `roteador em ${rede.sw.ip}`, l2: "o sinal não passa por ele" };
+    return { e: "verde", st: "OK", l1: `${vivos}/${rede.itens.length} aparelhos respondem`,
+      l2: vivos === rede.itens.length ? (rede.sw.ip ? `IP ${rede.sw.ip}` : "deduz pelas respostas") : "a falha é do aparelho, não dele" };
+  }
+
+  // ---------------- cores por TIPO (dono 29/11), configuráveis; a legenda acompanha ----------------
+  const CORES_PADRAO = { ok: "#2fd07a", prob: "#ff5a52", join: "#5b9dff", light: "#f2f4f7", banda: "#ffb627" };
+  const CAT_ROT = { ok: "Tudo OK", prob: "Problema: clique e veja o que fazer", join: "PC / MA em Join session",
+    light: "PC em Join com o LIGHT", banda: "Banda mandando DMX In para a master" };
+  let CORES = Object.assign({}, CORES_PADRAO);
+  let relogioCor = 0;
+  const agoraCor = () => (relogioCor = Math.max(relogioCor + 1, Date.now()));   // nunca empata
+  let CORES_T = {}, COR_ITEM = {};          // quando cada cor foi escolhida: legenda x cartão, vale a ÚLTIMA (dono 29/11)
+  try {
+    Object.assign(CORES, JSON.parse(localStorage.getItem("light_rede_cores") || "{}"));
+    CORES_T = JSON.parse(localStorage.getItem("light_rede_cores_t") || "{}");
+    COR_ITEM = JSON.parse(localStorage.getItem("light_rede_cor_item") || "{}");
+  } catch (e) { /* padrão */ }
+  const guardarCores = () => { try {
+    localStorage.setItem("light_rede_cores", JSON.stringify(CORES)); localStorage.setItem("light_rede_cores_t", JSON.stringify(CORES_T));
+    localStorage.setItem("light_rede_cor_item", JSON.stringify(COR_ITEM)); } catch (e) { /* só nesta sessão */ } };
+  // cor do cartão: problema = sempre a cor de problema; senão a do tipo, ou a do cartão se foi escolhida DEPOIS
+  function corDe(it, r) {
+    const cat = categoria(it, r); if (!cat) return C.cinza;
+    if (cat === "prob") return CORES.prob;
+    const ci = COR_ITEM[it.ip];
+    return ci && ci.t > (CORES_T[cat] || 0) ? ci.cor : CORES[cat];
+  }
+  const ehLight = (it) => it.tipo === "light" || (rede.modo === "real" && ipLocalReal && it.ip === ipLocalReal && it.tipo === "join");
+  function categoria(it, r) {
+    if (!r || r.e === "cinza") return null;
+    if (r.e === "vermelho" || r.e === "amarelo") return "prob";
+    if (it.tipo === "banda") return "banda";
+    if (it.tipo === "join" || it.tipo === "light") return ehLight(it) ? "light" : "join";
+    return "ok";
+  }
+  const corCat = (c) => c ? CORES[c] : C.cinza;
+  const corEst = (e) => ({ verde: CORES.ok, amarelo: CORES.prob, vermelho: CORES.prob, info: CORES.banda, ciano: CORES.ok, cinza: C.cinza }[e]);
+
+  // sentido do sinal: a MASTER manda → switch → nodes/softwares. Join/banda: ligação sem DMX (linha parada).
+  const DIR = { ma: "sai", art: "chega", sacn: "chega", soft: "chega", outro: "chega" };
+  const CAIU = /sem resposta|SEM RESPOSTA|NINGUÉM|saiu da sessão|não responde:|3 leituras/;
+  function arrumar(it, r, saidaOff) {
+    r.dir = DIR[it.tipo] || null;
+    if (rede.modo !== "real") r.off = !!r.off || (r.pct === 0 && CAIU.test(r.m || ""));   // AO VIVO: perda física = borda vermelha, não apagado
+    // sem DMX para ele (Output desligado, sem linha na MA, master parada) = a linha some
+    if (r.linha === "parada" || (saidaOff && TIPOS[it.tipo] && TIPOS[it.tipo].recebe)) r.linha = "nenhuma";
+    if (r.off && r.linha !== "fisica") r.linha = "apagada";
+    // a MASTER continua ligada ao switch mesmo com problema (ex.: Output desligado): só para de mandar
+    if (it.tipo === "ma" && !r.off && r.linha !== "erro" && r.linha !== "fisica") { r.linha = "ok"; if (r.e !== "verde" && r.e !== "ciano") r.dir = null; }
+    return r;
+  }
+  const ESTILO_LINHA = {
+    ok:      { dash: "", cls: "" },
+    parcial: { dash: "7 6", cls: "pisca" },
+    cortada: { dash: "5 9", cls: "" },
+    apagada: { dash: "", cls: "apagado" },
+    erro:    { dash: "8 6", cls: "" },          // dono 19/12: erro de IP/máscara/configuração
+    fisica:  { dash: "2 14", cls: "" },         // dono 19/12: perda física (linha interrompida)
+    nenhuma: { dash: "", cls: "" },
+    off:     { dash: "", cls: "" }
+  };
+
+  function aplicar() {
+    const ma = rede.itens.find(i => i.tipo === "ma");
+    const saidaOff = rede.modo === "real" && ma && ma.real && ma.real.diag.some(d => /OUTPUT DESLIGADO/.test(d.titulo));
+    let dmxIn = false;
+    rede.itens.forEach(it => {
+      const v = vis[it.id]; if (!v) return;
+      const r = ligado ? arrumar(it, concluir(it), saidaOff)
+        : { e: "cinza", m: "monitoramento desligado", ip: it.ip, masc: it.mascara, linha: "off", dir: null, pct: null };
+      const antes = est[it.id];
+      if (ligado && antes && antes.e !== "cinza" && (antes.e !== r.e || antes.m !== r.m)) anotar(it, r);
+      est[it.id] = r;
+      const cor = corDe(it, r);
+      v.g.setAttribute("class", `card est-${r.e === "ciano" ? "verde" : r.e}${selId === it.id ? " sel" : ""}${r.off ? " apagado" : ""}`);
+      v.halo.style.stroke = cor;
+      v.moldura.setAttribute("stroke", cor); v.nome.setAttribute("fill", cor);
+      v.selo.setAttribute("fill", cor); v.seloH.setAttribute("fill", cor);
+      v.l2.textContent = r.ip + (it.uni0 ? `  ·  ${unis(it)}` : "");
+      v.l2.setAttribute("fill", r.ipRuim ? CORES.prob : C.fraco);
+      // "?" = o aparelho não informa (onPC/software de outro PC): não é erro, só não dá para conferir
+      const semMasc = !r.masc || r.masc === "?";
+      const mascRuim = !semMasc && r.masc !== rede.mascara;
+      // dono 09/12: software (Depence) mostra a máscara do IP dele, não a marca
+      const soft = it.real && (it.real.software || it.real.estilo || it.real.programa || it.real.mascara_local);
+      const marca = !(soft && !semMasc) && it.real && (it.real.fabricante || it.real.nome_longo);
+      // dono 19/12: a máscara aparece SEMPRE (antes o nome da marca tomava o lugar dela)
+      v.l3.textContent = rede.modo === "real" ? (semMasc ? "não informa a máscara" : "máscara " + r.masc)
+        : mascRuim ? "máscara " + r.masc : marca ? String(marca).slice(0, 26) : semMasc ? "máscara não informada" : "máscara " + r.masc;
+      v.l3.setAttribute("fill", mascRuim ? CORES.prob : C.fraco);
+      caber(v.l2, 228 - 24); caber(v.l3, 228 - 70); caber(v.nome, 228 - 44);
+      v.pct.textContent = r.pct == null ? "" : `${r.pct}%`;
+      v.pct.setAttribute("fill", r.pct == null ? C.fraco : r.pct >= (rede.modo === "real" ? 60 : 100) ? CORES.ok : CORES.prob);   // 19/12: <60% = problema
+      const s = ESTILO_LINHA[r.linha] || ESTILO_LINHA.ok;
+      const corLinha = r.linha === "ok" ? "#1f5c3b" : r.linha === "apagada" || r.linha === "off" ? "#2a313a" : CORES.prob;
+      if (rede.modo === "real" && it.real) { v.nome.textContent = nomeVisivel(it); v.nome.setAttribute("fill", /^não informa/.test(v.nome.textContent) ? C.fraco : cor); caber(v.nome, 228 - 44); }
+      v.base.style.display = r.linha === "nenhuma" ? "none" : "";
+      v.base.setAttribute("stroke", corLinha); v.base.setAttribute("stroke-dasharray", s.dash); v.base.setAttribute("class", s.cls);
+      const anda = ligado && r.dir && (r.linha === "ok" || r.linha === "parcial");
+      v.fluxo.style.display = anda ? "" : "none";
+      v.fluxo.setAttribute("stroke", r.linha === "parcial" ? CORES.prob : CORES.ok);
+      v.fluxo.setAttribute("class", `fluxo${r.dir === "sai" ? " sai" : ""}${r.linha === "parcial" ? " lento" : ""}`);
+      if (v.dmxin) {          // banda mandando DMX In: linha própria até a master, andando da banda para a master
+        const on = ligado && r.e === "info";
+        v.dmxin.style.display = on ? "" : "none";
+        v.dmxin.setAttribute("stroke", CORES.banda);
+        dmxIn = dmxIn || on;
+      }
+    });
+    // centro: switch / roteador / cabo direto
+    const s = ligado ? concluirSwitch() : { e: "cinza", st: "—", l1: "monitoramento desligado", l2: "" };
+    if (ligado && swEst.st && swEst.st !== "—" && swEst.st !== s.st) anotar({ nome: rede.sw.nome, ip: rede.sw.ip || "switch", imp: "critico" }, { e: s.e, m: `${s.st} · ${s.l1} ${s.l2}` });
+    swEst = s;
+    const meio = rede.sw.tipo || "switch", corSw = s.e === "cinza" ? C.cinza : s.e === "verde" ? "#aab6c3" : CORES.prob;
+    swVis.g.setAttribute("class", `card est-${s.e}${selId === "sw" ? " sel" : ""}`);
+    swVis.halo.style.stroke = s.e === "verde" ? CORES.ok : corSw;
+    swVis.moldura.setAttribute("stroke", corSw); swVis.nome.setAttribute("fill", corSw);
+    swVis.nome.textContent = (meio === "switch" ? rede.sw.nome : meio === "roteador" ? "ROTEADOR" : "CABO DIRETO").toUpperCase().slice(0, 14);
+    swVis.rede.textContent = meio === "direto" ? "MA ligada direto no node" : rede.modo === "real" && redeReal ? redeReal
+      : rede.classeA ? "2.0.0.0 / 255.0.0.0" : "192.168.0.0 / 255.255.255.0";
+    swVis.st.textContent = s.st; swVis.st.setAttribute("fill", s.e === "verde" ? CORES.ok : corSw);
+    swVis.l1.textContent = s.l1; swVis.l2.textContent = s.l2;
+    [swVis.nome, swVis.rede, swVis.st].forEach(t => caber(t, SW_L - 44));
+    [swVis.l1, swVis.l2].forEach(t => caber(t, SW_L - 24));
+    swVis.selo.setAttribute("fill", s.e === "verde" ? CORES.ok : corSw); swVis.seloH.setAttribute("fill", s.e === "verde" ? CORES.ok : corSw);
+    desenharLista(); alarme();
+  }
+
+  // ---------------- lista, resumo, alarme ----------------
+  function desenharLista() {
+    $("lista").innerHTML = rede.itens.map(it => {
+      const r = est[it.id] || { e: "cinza", m: "" }, cor = corDe(it, r);
+      return `<div class="it${r.e === "vermelho" || r.e === "amarelo" ? " vermelho" : ""}${selId === it.id ? " sel" : ""}${r.off ? " apagado-it" : ""}"
+        data-id="${it.id}" tabindex="0" style="border-left-color:${cor}">
+        <span class="bola" style="background:${cor}"></span><div><div class="nome" style="color:${cor}">${esc(it.nome)}</div>
+        <div class="motivo">${esc(r.m)}</div></div><span class="ip">${esc(r.ip || it.ip)}</span></div>`;
+    }).join("");
+    let ok = 0, prob = 0;
+    rede.itens.forEach(it => { const c = categoria(it, est[it.id]); if (c === "prob") prob++; else if (c) ok++; });
+    $("resumo").innerHTML = ligado
+      ? `<span>Aparelhos: <b>${rede.itens.length}</b></span><span style="color:${CORES.ok}">● OK <b>${ok}</b></span>
+         <span style="color:${CORES.prob}">● Problema <b>${prob}</b></span>`
+      : `<span style="color:var(--fraco)">Monitoramento desligado: o LIGHT não abre porta nenhuma e não escuta a rede.</span>`;
+  }
+  $("lista").addEventListener("click", (ev) => { const d = ev.target.closest(".it"); if (d) selecionar(d.dataset.id); });
+  $("lista").addEventListener("keydown", (ev) => { const d = ev.target.closest(".it"); if (d && ev.key === "Enter") selecionar(d.dataset.id); });
+
+  function alarme() {
+    const caidos = ligado ? rede.itens.filter(it => it.imp === "critico" && est[it.id] && est[it.id].e === "vermelho") : [];
+    const nomes = caidos.map(i => rede.modo === "real" && i.real ? `${nomeVisivel(i)} (${i.ip})` : i.nome); if (ligado && swEst.e === "vermelho") nomes.unshift(rede.sw.nome);
+    $("critico").className = "critico" + (nomes.length ? " on" : "");
+    $("critico").textContent = nomes.length ? `⚠ CRÍTICO · ${nomes.join(", ")} com problema — veja o motivo na lista (no LIGHT toca um aviso sonoro)` : "";
+  }
+
+  // ---------------- editor de cada aparelho (rascunho + CONFIRMAR) ----------------
+  let rasc = null;
+  const alvoSel = () => selId === "sw" ? rede.sw : rede.itens.find(i => i.id === selId);
+  const comProblema = (r) => r && (r.e === "vermelho" || r.e === "amarelo");
+  function selecionar(id) { selId = id; desenharEditor(); aplicar(); mostrarDiag(id); }
+
+  function desenharEditor(manter) {
+    const ed = $("editor"), obj = alvoSel(); if (!obj) { ed.innerHTML = ""; return; }
+    if (!manter) rasc = JSON.parse(JSON.stringify(obj));
+    $("edTitulo").textContent = obj.nome;
+    const r = selId === "sw" ? swEst : est[selId];
+    let h = "";
+    if (comProblema(r)) {
+      const d = diagnostico(obj, r);
+      h += `<div class="diag ${r.e}"><b class="t">⚠ ${esc(d.t)}</b><span>${esc(d.oque)}</span>
+        <div><button type="button" id="btVerDiag">VER POSSÍVEL ERRO E O QUE FAZER</button></div></div>`;
+    }
+    if (selId === "sw") {
+      h += `<label class="campo"><span>Nome</span><input type="text" data-k="nome" value="${esc(rasc.nome)}"></label>
+        <label class="campo"><span>O que liga</span><select data-k="tipo">${Object.keys(MEIO).map(m => `<option value="${m}"${m === (rasc.tipo || "switch") ? " selected" : ""}>${MEIO[m]}</option>`).join("")}</select></label>
+        <label class="campo"><span>IP (se tiver)</span><input type="text" class="dado" data-k="ip" placeholder="vazio = switch comum" value="${esc(rasc.ip)}"></label>
+        <p class="dica">Switch comum não tem IP: o LIGHT deduz pelas respostas (todos caem juntos = switch ou cabo do LIGHT).
+          Roteador/modem tem IP e precisa estar na <b>mesma faixa</b> da MA, senão o sinal não passa.
+          No AO VIVO o LIGHT tenta achar sozinho (gateway, DHCP ou marca pelo MAC); se não achar, escolha aqui e dê o IP:
+          ele confere se responde, a faixa, IP repetido e se o <b>multicast</b> passa (roteador com IGMP Snooping
+          barra a sessão da MA em Join). Fica lembrado. O LIGHT não muda nada no aparelho.</p>`;
+    } else {
+      const recebe = TIPOS[rasc.tipo].recebe;
+      h += `<label class="campo"><span>Nome</span><input type="text" data-k="nome" value="${esc(rasc.nome)}"></label>
+      <label class="campo"><span>Tipo</span><select data-k="tipo">${Object.keys(TIPOS).map(t => `<option value="${t}"${t === rasc.tipo ? " selected" : ""}>${TIPOS[t].rot}</option>`).join("")}</select></label>
+      <label class="campo"><span>IP</span><input type="text" class="dado" data-k="ip" value="${esc(rasc.ip)}"></label>
+      <label class="campo"><span>Máscara</span><input type="text" class="dado" data-k="mascara" value="${esc(rasc.mascara)}"></label>
+      <div class="campo"><span>Cor no mapa</span><div class="cores">${PALETA.map(c => `<button type="button" data-coritem="${c}" style="background:${c}" aria-label="cor ${c}"></button>`).join("")}
+        <input type="color" data-coritem-livre value="${(COR_ITEM[obj.ip] || {}).cor || corDe(obj, est[obj.id]) || "#2fd07a"}" aria-label="outra cor">
+        <button type="button" data-coritem-tipo style="width:auto;border-radius:4px;padding:2px 8px;font-size:12px">cor do tipo</button></div></div>
+      ${recebe ? `<label class="campo"><span>Protocolo</span><select data-k="proto"><option${rasc.proto === "Art-Net" ? " selected" : ""}>Art-Net</option><option${rasc.proto === "sACN" ? " selected" : ""}>sACN</option></select></label>
+      <label class="campo"><span>1º universo da MA</span><input type="number" min="1" max="32768" data-k="uni0" value="${rasc.uni0 || 1}"></label>
+      <label class="campo"><span>Quantos universos</span><input type="number" min="1" max="64" data-k="qtd" value="${rasc.qtd || 1}"></label>` : ""}
+      <label class="campo"><span>Importância</span><select data-k="imp">${Object.keys(IMP).map(k => `<option value="${k}"${k === rasc.imp ? " selected" : ""}>${IMP[k]}</option>`).join("")}</select></label>
+      <div class="campo"><span>Avisar quando</span><div class="marcas">${Object.keys(AVISOS).map(k =>
+        `<label><input type="checkbox" data-av="${k}"${rasc.avisos[k] ? " checked" : ""}> ${AVISOS[k]}</label>`).join("")}</div></div>
+      <label class="campo"><span>Observação</span><textarea data-k="obs" placeholder="ex.: Resolume Arena — PC do VJ, palco esquerdo">${esc(rasc.obs)}</textarea></label>`;
+    }
+    h += `<div class="acoes"><button type="button" class="bt-principal" id="btConf">CONFIRMAR</button>
+      <button type="button" id="btDesf">DESFAZER</button>
+      ${selId !== "sw" ? `<button type="button" class="bt-perigo" id="btRem">Tirar da rede</button>` : ""}</div>
+      <p class="pend" id="edAviso" hidden></p>`;
+    ed.innerHTML = h;
+    if ($("btVerDiag")) $("btVerDiag").onclick = () => mostrarDiag(selId);
+    // cor do cartão: muda NA HORA (não precisa CONFIRMAR) e fica lembrada para este IP
+    const porCor = (c) => { COR_ITEM[obj.ip] = { cor: c, t: agoraCor() }; guardarCores(); aplicar(); };
+    ed.querySelectorAll("[data-coritem]").forEach(b => b.addEventListener("click", () => porCor(b.dataset.coritem)));
+    const livre = ed.querySelector("[data-coritem-livre]"); if (livre) livre.addEventListener("input", () => porCor(livre.value));
+    const tipoB = ed.querySelector("[data-coritem-tipo]"); if (tipoB) tipoB.onclick = () => { delete COR_ITEM[obj.ip]; guardarCores(); aplicar(); };
+    const sujo = () => { $("edAviso").hidden = false; $("edAviso").textContent = "Mudança ainda NÃO gravada: clique CONFIRMAR (ou DESFAZER)."; };
+    ed.querySelectorAll("[data-k]").forEach(inp => inp.addEventListener("input", () => {
+      const k = inp.dataset.k; let v = inp.value;
+      if (k === "uni0" || k === "qtd") v = Math.max(1, parseInt(v, 10) || 1);
+      rasc[k] = typeof v === "string" ? v.trim() : v;
+      if (k === "tipo" && selId !== "sw") { if (TIPOS[v].recebe && !rasc.uni0) { rasc.uni0 = proximoUni(); rasc.qtd = 1; } desenharEditor(true); sujo(); return; }
+      if (k === "cor") ed.querySelectorAll("[data-cor]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.cor === v)));
+      sujo();
+    }));
+    ed.querySelectorAll("[data-cor]").forEach(b => b.addEventListener("click", () => {
+      rasc.cor = b.dataset.cor; ed.querySelector('input[type="color"]').value = rasc.cor;
+      ed.querySelectorAll("[data-cor]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); sujo();
+    }));
+    ed.querySelectorAll("[data-av]").forEach(cb => cb.addEventListener("change", () => { rasc.avisos[cb.dataset.av] = cb.checked; sujo(); }));
+    $("btConf").onclick = confirmar;
+    $("btDesf").onclick = () => desenharEditor();
+    if ($("btRem")) $("btRem").onclick = () => {
+      flut(`<h2>TIRAR DA REDE?</h2><p>Tirar <b>${esc(obj.nome)}</b> (${esc(obj.ip)}) só da lista do LIGHT. O aparelho continua ligado lá; se ele responder, o LIGHT mostra de novo como "aparelho sem nome".</p>
+        <div class="acoes"><button type="button" class="bt-principal" id="fSim">SIM, TIRAR</button><button type="button" id="fNao">VOLTAR</button></div>`);
+      $("fSim").onclick = () => { fecharFlut(); rede.itens = rede.itens.filter(i => i !== obj); delete est[obj.id]; selId = "sw"; tudo(); };
+      $("fNao").onclick = fecharFlut;
+    };
+  }
+
+  function cores(atual) {
+    return `<div class="cores">${PALETA.map(c => `<button type="button" data-cor="${c}" style="background:${c}" aria-label="cor ${c}" aria-pressed="${c === atual}"></button>`).join("")}
+      <input type="color" data-k="cor" value="${atual}" aria-label="outra cor"></div>`;
+  }
+
+  const ipOk = (s) => /^\d{1,3}(\.\d{1,3}){3}$/.test(s) && s.split(".").every(n => +n <= 255);
+  function confirmar() {
+    const obj = alvoSel(), sw = selId === "sw", av = $("edAviso");
+    const erro = (t) => { av.hidden = false; av.textContent = "⚠ " + t; };
+    if (!rasc.nome) return erro("Dê um nome ao aparelho.");
+    if ((rasc.ip || !sw) && !ipOk(rasc.ip)) return erro("IP inválido: 4 números de 0 a 255 separados por ponto (ex.: 2.0.0.101).");
+    if (!sw && !ipOk(rasc.mascara)) return erro("Máscara inválida (ex.: 255.0.0.0 ou 255.255.255.0).");
+    const lugar = sw ? "NO SWITCH (página de configuração dele)"
+      : rasc.tipo === "soft" ? "NO PC (placa de rede do Windows)"
+      : ["ma", "join", "banda", "light"].includes(rasc.tipo) ? "NA MA / PC (Setup › Network › IP, ou placa de rede do PC)"
+      : "NO APARELHO (menu do node ou programa do fabricante)";
+    const muda = [];
+    if (rasc.ip !== obj.ip) muda.push(`${lugar}: IP ${obj.ip || "(nenhum)"} → ${rasc.ip || "(nenhum)"}`);
+    if (!sw && rasc.mascara !== obj.mascara) muda.push(`${lugar}: máscara ${obj.mascara} → ${rasc.mascara}`);
+    const recebe = !sw && TIPOS[rasc.tipo].recebe;
+    if (recebe && (rasc.ip !== obj.ip || rasc.uni0 !== obj.uni0 || rasc.qtd !== obj.qtd || rasc.proto !== obj.proto))
+      muda.push(`NA MA MASTER (Setup › Network › Network Protocols, aba ${rasc.proto}): a linha deste aparelho — o plano pronto está no Configurar.`);
+    if (recebe && (rasc.uni0 !== obj.uni0 || rasc.qtd !== obj.qtd || rasc.proto !== obj.proto))
+      muda.push(`${lugar}: universos das portas (${unis(rasc)}, ${rasc.proto}).`);
+    if (!muda.length || (sw && rede.modo === "real")) return gravar(obj, false);
+    const dono = !sw && rasc.ip !== obj.ip && rede.itens.find(i => i !== obj && i.ip === rasc.ip);
+    const foraFaixa = !sw && pega("ma", 0) && obj !== pega("ma", 0) && !mesmaRede(rasc.ip, pega("ma", 0).ip, rede.mascara);
+    flut(`<h2>CONFIRMAR MUDANÇA</h2><p><b style="color:${rasc.cor}">${esc(rasc.nome)}</b></p>
+      <p>Isto muda só o que o <b>LIGHT espera</b> da rede. <b>O LIGHT não mexe no aparelho.</b> Para funcionar, você também precisa mudar:</p>
+      <ol>${muda.map(m => `<li>${esc(m)}</li>`).join("")}</ol>
+      ${dono ? `<p class="alerta">⚠ O IP ${esc(rasc.ip)} já é do ${esc(dono.nome)}: os dois vão brigar.</p>` : ""}
+      ${foraFaixa ? `<p class="alerta">⚠ ${esc(rasc.ip)} fica fora da faixa da master: ele não vai conversar com ela.</p>` : ""}
+      <p class="dica">Até você mudar lá, ele fica amarelo: "esperando responder no IP novo". Quando responder, fica verde sozinho.</p>
+      <div class="acoes"><button type="button" class="bt-principal" id="fSim">SIM, GRAVAR NO LIGHT</button><button type="button" id="fNao">VOLTAR</button></div>`);
+    $("fSim").onclick = () => { fecharFlut(); gravar(obj, rasc.ip !== obj.ip || (!sw && rasc.mascara !== obj.mascara)); };
+    $("fNao").onclick = fecharFlut;
+  }
+
+  function gravar(obj, pend) {
+    const antes = obj.ip, sw = obj === rede.sw;
+    Object.assign(obj, rasc);
+    if (sw && rede.modo === "real") {
+      const m = { tipo: obj.tipo || "switch", ip: obj.ip || "", nome: obj.nome };
+      try { localStorage.setItem(MEIO_KEY, JSON.stringify(m)); } catch (e) { /* só agora */ }
+      mandarMeio(m);
+    }
+    if (pend && !sw) obj.pendente = antes;
+    anotar(sw ? { nome: obj.nome, ip: obj.ip || "switch", imp: "critico" } : obj,
+      { e: pend ? "amarelo" : "verde", m: pend ? `mudado no LIGHT (era ${antes}) — falta mudar no aparelho` : "nome / cor / regras gravados" });
+    montarMapa(); desenharTabelas(); desenharHist(); desenharEditor();
+  }
+
+  // ---------------- janela flutuante (padrão do LIGHT) + possível erro ----------------
+  function flut(html) {
+    $("flutC").innerHTML = `<button type="button" class="fx" id="fX" aria-label="Fechar">✕</button>` + html;
+    $("flut").classList.add("on"); const b = $("flutC").querySelector(".bt-principal"); if (b) b.focus();
+    $("fX").onclick = fecharFlut;
+  }
+  function fecharFlut() { $("flut").classList.remove("on"); }
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") fecharFlut(); });
+  $("flut").addEventListener("click", (e) => { if (e.target.id === "flut") fecharFlut(); });
+
+  function mostrarDiag(id) {
+    const obj = id === "sw" ? rede.sw : rede.itens.find(i => i.id === id), r = id === "sw" ? swEst : est[id];
+    if (!obj || !comProblema(r)) return;
+    const d = diagnostico(obj, r);
+    flut(`<h2>${esc(d.t)}</h2><p><b style="color:${obj.cor}">${esc(obj.nome)}</b> · <span class="dado">${esc(r.ip || obj.ip || "sem IP")}</span></p>
+      <p>${esc(d.oque)}</p><h3>O que fazer</h3><ol>${d.faz.map(f => `<li>${esc(f)}</li>`).join("")}</ol>
+      <p class="dica">O LIGHT só mostra: não muda nada no aparelho nem na MA.</p>
+      <div class="acoes"><button type="button" class="bt-principal" id="fOk">OK</button>
+      ${id !== "sw" ? `<button type="button" id="fAj">VER E AJUSTAR NO LIGHT</button>` : ""}
+      ${obj.pendente ? `<button type="button" id="fJa">(prévia) aparelho respondeu no IP novo</button>` : ""}</div>`);
+    $("fOk").onclick = fecharFlut;
+    if ($("fAj")) $("fAj").onclick = () => { fecharFlut(); $("edTitulo").scrollIntoView({ behavior: "smooth", block: "start" }); };
+    if ($("fJa")) $("fJa").onclick = () => { delete obj.pendente; fecharFlut(); anotar(obj, { e: "verde", m: "respondeu no IP novo" }); aplicar(); desenharEditor(); };
+  }
+
+  function ipLivre(it) {
+    const base = (pega("ma", 0) || { ip: ipDe(1) }).ip.split(".").slice(0, 3).join(".");
+    const usados = new Set(rede.itens.map(i => i.ip)); let f = TIPOS[it.tipo || "outro"].ip;
+    while (usados.has(`${base}.${f}`) && f < 254) f++;
+    return `${base}.${f}`;
+  }
+
+  // resumo direto: o que está acontecendo + o que fazer (no aparelho / na MA)
+  function diagnostico(it, r) {
+    if (rede.modo === "real" && it.real && it.real.diag.length) {
+      const ds = it.real.diag.filter(d => d.estado !== "ciano" || it.real.diag.length === 1);
+      return { t: ds[0].titulo, oque: ds.map(d => d.oque).join(" "), faz: [...new Set(ds.flatMap(d => d.faz))] };
+    }
+    const ma = pega("ma", 0), m = r.m || "", M = rede.mascara, sug = ipLivre(it);
+    const D = (t, oque, faz) => ({ t, oque, faz });
+    if (it.pendente) return D("MUDANÇA PENDENTE NO APARELHO", `No LIGHT o IP mudou de ${it.pendente} para ${it.ip}, mas o aparelho ainda não respondeu no IP novo.`,
+      [`No aparelho: colocar IP ${it.ip} e máscara ${it.mascara}.`, "Se o aparelho pedir, reinicie depois de mudar.", "Quando ele responder no IP novo, fica verde sozinho."]);
+    if (it === rede.sw && swEst.st === "FORA DA FAIXA") {
+      const ipR = rede.modo === "real" ? roteadorReal.ip : rede.sw.ip, base = (ma ? ma.ip : "2.0.0.1").split(".").slice(0, 3).join(".");
+      return D("ROTEADOR FORA DA FAIXA DA MA",
+        `O roteador/modem está em ${ipR}, a MA está em ${ma ? ma.ip : "?"} com máscara ${M}. Com faixas diferentes o sinal não passa por ele: nada chega nos nodes.`,
+        [`Na página de configuração do roteador: mudar o IP dele para ${base}.1 (se livre) e a máscara para ${M}.`,
+         "Ou mude a MA e os nodes para a faixa do roteador (ex.: 192.168.0.x, máscara 255.255.255.0).",
+         "Roteador com DHCP: deixe os IPs do show FIXOS e fora da faixa que ele distribui."]);
+    }
+    if (it === rede.sw || /switch inteiro|NINGUÉM/.test(m)) return D("NINGUÉM RESPONDE",
+      "Todos os aparelhos sumiram ao mesmo tempo. Quando é todo mundo junto, o problema está no meio do caminho, não nos aparelhos.",
+      ["Switch: está ligado? Luzes das portas acesas?", "Cabo do notebook do LIGHT: encaixado? Luz da placa de rede acesa?", "No LIGHT: a placa escolhida é a da rede do show (não o Wi-Fi)?"]);
+    if (/fora da faixa/.test(m)) return D("IP FORA DO PADRÃO DA REDE",
+      `Este aparelho está em ${it.ip}. A master está em ${ma ? ma.ip : "?"} com máscara ${M}. Com IP de outra faixa eles não conversam: nada chega nele.`,
+      [`No aparelho: mudar o IP para ${sug} e a máscara para ${M}.`, "Se não é aparelho do show (celular, roteador, PC de outra equipe), pode ignorar: Importância = Só registrar."]);
+    if (/IP repetido/.test(m)) return D("IP REPETIDO",
+      `Dois aparelhos respondem no mesmo IP ${r.ip}. A MA manda para um IP só: os dois disputam e a luz falha nos dois.`,
+      [`Mudar um deles (no aparelho) para ${sug}.`, "Conferir a linha dele no Network Protocols da MA."]);
+    if (/máscara/.test(m)) return D("MÁSCARA ERRADA",
+      `Este aparelho usa máscara ${r.masc}; o resto da rede usa ${M}. Pode até funcionar agora, mas é a causa clássica de "funcionava e parou".`,
+      [`No aparelho: máscara ${M}.`]);
+    if (/sem resposta|3 leituras/.test(m)) return D("APARELHO SEM RESPOSTA", "O LIGHT perguntou 3 vezes seguidas (≈ 3 s) e ele não respondeu.",
+      ["Está ligado? (energia, disjuntor, régua)", "Cabo de rede encaixado nas duas pontas? Luz de link acesa no aparelho e no switch?",
+       "Troque o cabo ou a porta do switch.", "Ligou e continua vermelho: confira o IP no menu do aparelho."]);
+    if (/não recebe 100%/.test(m)) return D("SINAL CHEGANDO AOS PEDAÇOS", `Só ${r.pct}% das perguntas do LIGHT voltaram. O aparelho está vivo, mas o caminho está ruim.`,
+      ["Cabo ou conector com defeito / mal crimpado (cores fora da ordem): troque o cabo ou teste num testador.",
+       "Cabo muito longo (mais de 100 m sem switch no meio).", "Porta do switch com defeito: troque de porta."]);
+    if (/Universe errado/.test(m)) return D("UNIVERSE REPETIDO NA MA",
+      "Duas linhas do Network Protocols mandam com o mesmo endereço Art-Net: dois nodes recebem a mesma coisa e um universo fica sem saída.",
+      ["Na MA: Setup › Network › Network Protocols, conferir Subnet/Universe da linha deste node.", "Usar os números do plano pronto no Configurar."]);
+    if (/programa fechado/.test(m)) return D("SOFTWARE NÃO RESPONDE", "O PC não respondeu ao Art-Net.",
+      ["O programa está aberto?", "A entrada Art-Net/sACN está ligada nas preferências dele?", "A placa de rede escolhida no programa é a da rede do show?", "Firewall do Windows: liberar o programa."]);
+    if (/saiu da sessão/.test(m)) return D("SAIU DA SESSÃO", "Este PC/MA não está mais em Join com a master.",
+      ["Cabo de rede ok e MA/onPC aberta?", "Mesma versão da master?", "Entrar de novo na sessão da master."]);
+    if (/não chega DMX|NÃO está mandando/.test(m)) return D("SEM DMX DA MASTER", "O aparelho está vivo na rede, mas não chega DMX da master para ele.",
+      ["Na MA: Art-Net (ou sACN) Output Active ligado?", "Existe linha para este IP no Network Protocols?", "A master está com o show carregado e em sessão?"]);
+    return D("ATENÇÃO", m, ["Confira o aparelho com o motivo acima."]);
+  }
+
+  function proximoUni() { return rede.itens.reduce((m, i) => Math.max(m, i.uni0 ? i.uni0 + i.qtd : 1), 1); }
+  function proximoIp(tipo) {
+    const usados = new Set(rede.itens.map(i => i.ip)); let f = TIPOS[tipo].ip;
+    while (usados.has(ipDe(f)) && f < 254) f++;
+    return f;
+  }
+  $("novoTipo").innerHTML = Object.keys(TIPOS).filter(t => t !== "ma").map(t => `<option value="${t}"${t === "soft" ? " selected" : ""}>${TIPOS[t].rot}</option>`).join("");
+  $("btAdd").onclick = () => {
+    const t = $("novoTipo").value, qtos = rede.itens.filter(i => i.tipo === t).length + 1;
+    const nome = t === "soft" ? `PC software ${qtos}` : `${TIPOS[t].rot} ${qtos}`;
+    const it = novoItem(t, nome, proximoIp(t), TIPOS[t].recebe ? { uni0: proximoUni(), qtd: 1 } : {});
+    rede.itens.push(it); selId = it.id; anotar(it, { e: "verde", m: "adicionado à rede" }); tudo();
+  };
+
+  // ---------------- histórico ----------------
+  const MAXH = 100;
+  let hist = {}, eventos = [], filtro = "todos";
+  function anotar(it, r) {
+    const tipo = r.e === "vermelho" ? "ruim" : r.e === "amarelo" ? "atencao" : r.e === "info" ? "info" : "bom";
+    eventos.unshift({ t: hora(), nome: it.nome, ip: it.ip, estado: r.e, msg: r.m, tipo, imp: it.imp });
+    if (eventos.length > 400) eventos.pop();
+    desenharLog();
+  }
+  function desenharLog() {
+    const lista = filtro === "prob" ? eventos.filter(e => e.tipo === "ruim" || e.tipo === "atencao") : eventos;
+    $("log").innerHTML = lista.slice(0, 80).map(e => `<div class="${e.tipo}">${e.t}  ${esc(e.nome)} (${esc(e.ip)}): ${esc(e.msg)}</div>`).join("")
+      || `<div>Nada anotado ainda.</div>`;
+  }
+  $("filtros").addEventListener("click", (ev) => {
+    const b = ev.target.closest("button"); if (!b) return;
+    filtro = b.dataset.f; $("filtros").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b))); desenharLog();
+  });
+
+  function leitura() {
+    if (!rede) return;
+    const todos = [...rede.itens.map(i => [i.id, est[i.id] ? est[i.id].e : "cinza"]), ["sw", swEst.e || "cinza"]];
+    todos.forEach(([id, e]) => { (hist[id] = hist[id] || []).push(e); if (hist[id].length > MAXH) hist[id].shift(); });
+    desenharHist();
+  }
+  function desenharHist() {
+    const linhas = [[rede.sw.nome, "sw", rede.sw.cor], ...rede.itens.map(i => [i.nome, i.id, i.cor])];
+    let h = `<div class="eixo"><span></span><div><span>−5 min</span><span>agora</span></div><span style="text-align:right">OK</span></div>`;
+    linhas.forEach(([nome, id, cor]) => {
+      const fita = hist[id] || [], vazio = MAXH - fita.length;
+      const ok = fita.filter(e => e === "verde" || e === "info" || e === "ciano").length, pc = fita.length ? Math.round(ok * 100 / fita.length) : 0;
+      h += `<div class="hl"><span class="n" style="color:${cor}">${esc(nome)}</span><div class="fita">` +
+        (vazio > 0 ? `<i style="flex-grow:${vazio}"></i>` : "") + fita.map(e => `<i style="background:${corEst(e)}"></i>`).join("") +
+        `</div><span class="pc">${fita.length ? pc + "%" : "—"}</span></div>`;
+    });
+    $("hist").innerHTML = h;
+    let a = "<thead><tr><th>Aparelho</th><th>IP</th><th class='num'>Tempo OK</th><th class='num'>Quedas</th><th class='num'>Avisos</th><th>Última ocorrência</th></tr></thead><tbody>";
+    linhas.forEach(([nome, id, cor]) => {
+      const fita = hist[id] || [];
+      let quedas = 0, avisos = 0;
+      fita.forEach((e, i) => { if (e === "vermelho" && fita[i - 1] !== "vermelho") quedas++; if (e === "amarelo" && fita[i - 1] !== "amarelo") avisos++; });
+      const ok = fita.filter(e => e === "verde" || e === "info" || e === "ciano").length, pc = fita.length ? Math.round(ok * 100 / fita.length) : 0;
+      const ult = eventos.find(e => e.nome === nome && (e.tipo === "ruim" || e.tipo === "atencao"));
+      const ip = id === "sw" ? (rede.sw.ip || "—") : (rede.itens.find(i => i.id === id) || {}).ip;
+      a += `<tr><td style="color:${cor}">${esc(nome)}</td><td class="dado">${esc(ip)}</td><td class="num" style="color:${pc >= 100 ? C.verde : pc >= 90 ? C.amarelo : C.vermelho}">${fita.length ? pc + "%" : "—"}</td>
+        <td class="num">${quedas}</td><td class="num">${avisos}</td><td>${ult ? esc(ult.t + " · " + ult.msg) : "—"}</td></tr>`;
+    });
+    $("analise").innerHTML = a + "</tbody>";
+  }
+  $("btCsv").onclick = () => {
+    const lin = ["hora;aparelho;ip;estado;importancia;motivo", ...eventos.slice().reverse().map(e => [e.t, e.nome, e.ip, e.estado, e.imp, e.msg].map(x => String(x).replace(/;/g, ",")).join(";"))];
+    const url = URL.createObjectURL(new Blob(["﻿" + lin.join("\r\n")], { type: "text/csv;charset=utf-8" }));
+    const a = document.createElement("a"); a.href = url; a.download = "historico_rede.csv"; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  };
+
+  // ---------------- legenda (dono 29/11: menos é mais; cores por tipo, editáveis) ----------------
+  function legenda() {
+    const card = (cor, cls) => `<svg viewBox="0 0 54 22" aria-hidden="true"><g class="${cls || ""}"><rect x="2" y="2" width="50" height="18" rx="4" fill="#161b22" stroke="${cor}" stroke-width="1.8"/>` +
+      `<circle cx="44" cy="11" r="4" fill="${cor}"/></g></svg>`;
+    const lin = (stroke, fluxo, cls) => `<svg viewBox="0 0 54 22" aria-hidden="true"><g class="${cls || ""}"><path d="M3 11 L51 11" fill="none" stroke="${stroke}" stroke-width="3"/>` +
+      (fluxo ? `<path d="M3 11 L51 11" class="fluxo sai" stroke="${fluxo}"/>` : "") + `</g></svg>`;
+    const cor = (k) => `<input type="color" data-corcat="${k}" value="${CORES[k]}" aria-label="Cor de: ${esc(CAT_ROT[k])}">`;
+    const L = Object.keys(CAT_ROT).map(k => [card(CORES[k]), CAT_ROT[k], cor(k)]);
+    L.push([lin("#1f5c3b", CORES.ok), "Sinal chegando: sai da master → " + "switch → aparelhos", ""]);
+    L.push([lin("#1f5c3b", CORES.banda), "DMX In: sai da banda direto para a master", ""]);
+    L.push([`<svg viewBox="0 0 54 22" aria-hidden="true"></svg>`, "Sem linha: a MA não manda DMX para ele (Output ou linha desligada)", ""]);
+    L.push([card("#8592a0", "apagado"), "Apagado: desligado ou cabo solto", ""]);
+    $("legenda").innerHTML = L.map(([s, b, c]) => `<div class="leg">${s}<b>${b}</b>${c}</div>`).join("");
+  }
+  $("legenda").addEventListener("input", (ev) => {
+    const k = ev.target.dataset.corcat; if (!k) return;
+    CORES[k] = ev.target.value; CORES_T[k] = agoraCor();
+    guardarCores(); aplicar();
+  });
+  $("legenda").addEventListener("change", (ev) => { if (ev.target.dataset.corcat) legenda(); });
+  $("btCoresPadrao").onclick = () => {
+    CORES = Object.assign({}, CORES_PADRAO); CORES_T = {}; COR_ITEM = {};
+    guardarCores();
+    legenda(); aplicar();
+  };
+
+  // ---------------- cenários ----------------
+  function montarCenarios() {
+    const box = $("cenarios"); box.innerHTML = ""; cenAtivos.clear();
+    if (rede.modo === "real") {
+      box.innerHTML = `<p class="dica">AO VIVO: aqui não há falha de mentira. Para testar, ligue falhas no painel do simulador ` +
+        `(<b>http://127.0.0.1:8099</b>) ou mexa no aparelho de verdade.</p>`;
+      return;
+    }
+    CENARIOS.forEach(c => {
+      if (!c.alvo()) return;
+      const b = document.createElement("button"); b.type = "button"; b.textContent = c.rot; b.setAttribute("aria-pressed", "false");
+      b.onclick = () => { const on = !cenAtivos.has(c.id); on ? cenAtivos.add(c.id) : cenAtivos.delete(c.id); b.setAttribute("aria-pressed", String(on)); aplicar(); };
+      box.appendChild(b);
+    });
+    const r = document.createElement("button"); r.type = "button"; r.textContent = "Tudo certo de novo";
+    r.style.borderColor = C.verde; r.style.color = C.verde;
+    r.onclick = () => { cenAtivos.clear(); box.querySelectorAll("button[aria-pressed]").forEach(x => x.setAttribute("aria-pressed", "false")); aplicar(); };
+    box.appendChild(r);
+  }
+
+  // ---------------- AO VIVO: lê o Monitor (só leitura) ----------------
+  const URL_REAL = `http://127.0.0.1:${(location.hash.match(/porta=(\d+)/) || [0, 8098])[1]}/leitura`;   // #porta= só p/ teste
+  let realErro = "", realChave = "";
+  // dono 08/12: a MA só é lida na abertura, quando a rede muda e neste botão (não enche a linha de comando)
+  $("btLerMa").onclick = async () => {
+    $("lerMaTxt").textContent = "lendo a MA...";
+    try { await fetch(URL_REAL.replace(/\/leitura$/, "/ler_ma"), { cache: "no-store" }); }
+    catch (e) { $("lerMaTxt").textContent = "monitor fechado"; }
+  };
+  $("btAtualizar").onclick = async () => {        // dono 09/12: mudou o esquema da rede -> do zero
+    $("lerMaTxt").textContent = "atualizando a rede e a MA...";
+    try { await fetch(URL_REAL.replace(/\/leitura$/, "/atualizar"), { cache: "no-store" }); }
+    catch (e) { $("lerMaTxt").textContent = "monitor fechado"; return; }
+    est = {}; hist = {}; realChave = "";
+  };
+  $("btAmostra").onclick = async () => {         // dono 13/12: resposta crua de cada node (tabela por marca)
+    $("lerMaTxt").textContent = "gravando amostra...";
+    try {
+      const r = await (await fetch(URL_REAL.replace(/\/leitura$/, "/amostra"), { cache: "no-store" })).json();
+      $("lerMaTxt").textContent = r.ok ? `amostra gravada (${r.nodes} aparelhos): ${r.arquivo}` : "não gravou: " + (r.erro || "?");
+    } catch (e) { $("lerMaTxt").textContent = "monitor fechado"; }
+  };
+  $("btLerMaAjuda").onclick = () => {
+    const a = $("lerMaAjuda"); a.hidden = !a.hidden;
+    $("btLerMaAjuda").setAttribute("aria-expanded", String(!a.hidden));
+  };
+  function iniciarReal() {
+    const ms = meioSalvo();
+    rede = { classeA: true, mascara: "255.0.0.0", modo: "real", sw: { nome: ms.nome || "Switch", ip: ms.ip || "", tipo: ms.tipo, cor: "#aab6c3" }, itens: [] };
+    mandarMeio(ms);
+    est = {}; hist = {}; realChave = ""; selId = null;
+    tudo(); lerReal();
+  }
+  let lendoReal = false;
+  async function lerReal() {
+    if (!rede || rede.modo !== "real" || !ligado || lendoReal) return;
+    let L = null;
+    lendoReal = true;
+    try { L = await (await fetch(URL_REAL, { cache: "no-store" })).json(); realErro = L.erro || ""; }
+    catch (e) { realErro = "sem monitor"; }
+    finally { lendoReal = false; }
+    if (!rede || rede.modo !== "real") return;
+    if (L && L.itens) {
+      rede.mascara = L.mascara || rede.mascara;
+      // roteador/modem achado pela placa do LIGHT (gateway); sem roteador = fica o que o usuário escolheu
+      roteadorReal = L.roteador || {}; ipLocalReal = L.ip_local || "";
+      if (roteadorReal.tipo) rede.sw.tipo = roteadorReal.tipo;
+      if (roteadorReal.ip) rede.sw.ip = roteadorReal.ip;
+      redeReal = L.rede && L.mascara ? `${redeDe(L.rede, L.mascara)} / ${L.mascara}` : "";
+      const chave = L.itens.map(x => x.origem + "|" + x.nome).join(",");
+      const velhos = Object.fromEntries(rede.itens.map(i => [i.origem, i]));
+      rede.itens = L.itens.map(x => {
+        const tp = x.tipo || (x.visualizador ? "soft" : "art");
+        const it = velhos[x.origem] || novoItem(tp, x.nome, 1, { imp: tp === "outro" || tp === "soft" ? "normal" : "critico" });
+        const us = x.portas.map(p => { const [n, s, u] = p.split(":").map(Number); return n * 256 + s * 16 + u + 1; });
+        Object.assign(it, { origem: x.origem, nome: x.nome, ip: x.ip, mascara: x.mascara === "?" ? rede.mascara : x.mascara,
+          // dono 09/12: software (Depence) mostra os universos da LINHA da MA para ele, não os do ArtPollReply
+          uni0: x.sacn ? x.sacn_uni0 : x.linha_uni0 ? x.linha_uni0 : us.length ? Math.min(...us) : 0,
+          qtd: x.sacn ? x.sacn_qtd : x.linha_uni0 ? x.linha_qtd : us.length, real: x,
+          proto: x.sacn ? "sACN" : "Art-Net",      // dono 09/12: destino de linha sACN unicast
+          obs: x.visualizador ? "visualizador 3D (proposital)" : x.versao ? `MA na sessão · versão ${x.versao} (Telnet)`
+            : ["lido da rede (ArtPollReply)", x.fabricante && `fabricante: ${x.fabricante}`, x.nome_longo && `nome completo: ${x.nome_longo}`,
+               x.mac && `MAC ${x.mac}`].filter(Boolean).join(" · ") });
+        if (x.visualizador) it.cor = "#3fc8e8";
+        return it;
+      });
+      if (!selId || !rede.itens.some(i => i.id === selId)) selId = rede.itens.length ? rede.itens[0].id : null;
+      if (chave !== realChave) { realChave = chave; desenharTabelas(); montarMapa(); montarCenarios(); desenharEditor(); }
+    }
+    desenharMaReal(L);
+    $("lerMaBox").hidden = !L;
+    if (L) $("lerMaTxt").textContent = L.ma_pedido ? "lendo a MA..." : L.ma_lida ? `MA lida às ${L.ma_lida}` : "";
+    $("modoTxt").innerHTML = realErro === "sem monitor"
+      ? `<b style="color:var(--vermelho)">Sem leitura da rede.</b> Rode no PC: <span class="dado">python -m rede.monitor --ip-local 2.0.0.11 --servir 8098</span>`
+      : realErro ? `<b style="color:var(--vermelho)">Sem leitura da rede.</b> ${esc(realErro)}`
+      : `<b>AO VIVO</b> · leitura real às ${esc(L.hora || "")} pelo IP ${esc(L.ip_local || "")} · ${rede.itens.length} aparelhos. Só leitura: nada é mudado na rede.`
+        + (L.ip_6454 === "" ? `<br><b style="color:var(--amarelo)">Node que só responde na porta 6454 pode não aparecer:</b>
+          neste PC a porta 6454 está com outro programa (Depence, MA...). Para ver todos: coloque um 2º IP na placa
+          (mesma rede, ex.: final .21) e abra o Monitor de novo.` : "");
+    aplicar();
+  }
+  // linhas do Network Protocols lidas da MA pela Telnet (só leitura), cada uma com o seu estado
+  function desenharMaReal(L) {
+    const box = $("realMa");
+    if (!rede || rede.modo !== "real" || !L) { box.innerHTML = ""; return; }
+    if (!L.ma_linhas || !L.ma_linhas.length) {
+      box.innerHTML = `<p class="dica">${esc(L.ma_erro || "MA sem linhas de saída Art-Net.")}</p>`; return;
+    }
+    const cor = (e) => corEst(e) || C.verde;
+    let h = `<h3 style="margin:10px 0 4px">LINHAS DA MA (Network Protocols, lidas pela Telnet)</h3>
+      <div class="rolar"><table><thead><tr><th></th><th>Linha</th><th>Destination IP</th><th>LocalStart</th><th>Amount</th>
+      <th>Network</th><th>Subnet</th><th>Universe</th><th>O LIGHT viu</th></tr></thead><tbody>`;
+    L.ma_linhas.forEach(l => {
+      const d = l.diag[0];
+      h += `<tr><td><span style="color:${cor(l.estado)}">●</span></td><td>${l.linha}</td><td class="ip">${esc(l.ip)}</td>
+        <td>${l.local}</td><td>${l.qtd}</td><td>${l.network}</td><td>${esc(l.subnet)}</td><td>${esc(l.universe)}</td>
+        <td style="color:${d ? cor(l.estado) : CORES.ok}">${d ? esc(d.titulo) + (d.faz[0] ? " — " + esc(d.faz[0]) : "") : l.programa ? `OK: ${esc(l.programa)} recebendo neste PC` : "OK: bate com o node"}</td></tr>`;
+    });
+    const sac = Object.entries(L.sacn || {});
+    if (sac.length) h += `<tr><td><span style="color:#3fc8e8">●</span></td><td colspan="8" style="white-space:normal">sACN ouvido agora: ` +
+      sac.map(([u, fs]) => `U${u}: ${fs.map(f => `${esc(f.origem)} (${esc(f.ip)}, prio ${f.prioridade}, ${f.por_seg}/s)`).join(" + ")}`).join(" · ") + `</td></tr>`;
+    (L.ma_avisos || []).forEach(d => { h += `<tr><td><span style="color:${cor(d.estado)}">●</span></td><td colspan="8" style="color:${cor(d.estado)}">${esc(d.titulo)} — ${esc(d.oque)}</td></tr>`; });
+    box.innerHTML = h + "</tbody></table></div>";
+  }
+  function modo(m) {
+    modoAtual = m;
+    $("modos").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.m === m)));
+    $("modoTxt").innerHTML = "Comparando com o <b>plano que você criou</b> no Configurar. Clique num aparelho para ver ou ajustar.";
+    if (m === "real") { iniciarReal(); return; }
+    $("realMa").innerHTML = "";
+    usarPlano();
+  }
+  $("modos").addEventListener("click", (ev) => { const b = ev.target.closest("button"); if (b) modo(b.dataset.m); });
+
+  // ---------------- telas ----------------
+  function tudo() { desenharTabelas(); montarMapa(); montarCenarios(); desenharEditor(); aplicar(); desenharHist(); }
+  function aba(q) {
+    $("abaConf").setAttribute("aria-pressed", String(q === "conf")); $("abaMon").setAttribute("aria-pressed", String(q === "mon"));
+    $("telaConf").hidden = q !== "conf"; $("telaMon").hidden = q !== "mon";
+  }
+  $("abaConf").onclick = () => aba("conf");
+  $("abaMon").onclick = () => aba("mon");
+  $("btRede").onclick = () => { $("menu").hidden = !$("menu").hidden; };
+  $("btGerar").onclick = () => { criarPlano(); irPasso(5); anotar({ nome: "LIGHT", ip: "—", imp: "normal" }, { e: "verde", m: "plano de rede criado" }); };
+  $("btOn").onclick = () => {
+    ligado = !ligado;
+    $("btOn").textContent = ligado ? "ON" : "OFF"; $("btOn").className = ligado ? "on" : "off";
+    $("caixaMapa").classList.toggle("desligado", !ligado);
+    anotar({ nome: "LIGHT", ip: "—", imp: "normal" }, { e: ligado ? "verde" : "vermelho", m: ligado ? "monitoramento LIGADO" : "monitoramento DESLIGADO" });
+    aplicar();
+  };
+
+  legenda();
+  $("modoTxt").innerHTML = "Comparando com o <b>plano que você criou</b> no Configurar.";
+  desenharCfg();
+  criarPlano(); planoSujo = true; irPasso(1);
+  anotar({ nome: "LIGHT", ip: "—", imp: "normal" }, { e: "verde", m: "achou a MA master e começou a procurar os aparelhos (ArtPoll a cada 1 s)" });
+  leitura();
+  // AO VIVO: pede a leitura 2× por segundo (o monitor lê a rede a cada ~1 s); histórico continua 1 fatia a cada 3 s
+  setInterval(() => { if (rede && rede.modo === "real") lerReal(); }, 500);
+  setInterval(() => { if (!(rede && rede.modo === "real") && ligado) aplicar(); leitura(); }, 3000);
+})();
+</script>
+
+<style>#abaConf,#modos [data-m="real"],#lerMaBox{display:none!important}</style>
+<script>
+/* site: só o MONITORAR, com o plano padrão (sem AO VIVO: a página não enxerga rede nenhuma) */
+document.getElementById('abaMon').click();
+</script>
+</html>
