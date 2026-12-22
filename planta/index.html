@@ -138,7 +138,12 @@ td.w{white-space:normal;min-width:220px}
 #verMsg{position:fixed;inset:0;z-index:60;background:var(--bg);display:grid;place-content:center;justify-items:center;gap:10px;text-align:center;padding:24px}
 #verMsg[hidden]{display:none}#verMsg h2{color:var(--amb);font-size:24px;margin:0}#verMsg p{max-width:520px;font-size:16px;margin:0}
 #verNovo{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:40;background:var(--amb);color:#000;border:0;border-radius:8px;padding:10px 16px;font-weight:700;box-shadow:0 6px 24px rgba(0,0,0,.5);cursor:pointer}
-@media (max-width:900px){.verTag{max-width:90vw;white-space:normal}.sover #hint{display:none}}
+@media (max-width:900px){.verTag{max-width:90vw;white-space:normal}.sover #hint{display:none}
+ .sover .app{grid-template-rows:auto 74dvh auto auto auto}
+ .sover header{flex-wrap:nowrap;overflow-x:auto;gap:6px;padding:6px 8px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+ .sover header>*{flex:0 0 auto}.sover header h1{display:none}.sover .verTag{white-space:nowrap;max-width:60vw}
+ .sover header button,.sover .seg button{min-height:36px;padding:4px 10px;font-size:13px}
+ .sover #vtag{display:none}}
 .verTag{border:1px solid var(--amb);color:var(--amb);border-radius:6px;padding:3px 8px;font-size:12px;white-space:nowrap;max-width:420px;overflow:hidden;text-overflow:ellipsis}
 </style>
 </head>
@@ -165,7 +170,7 @@ td.w{white-space:normal;min-width:220px}
  <button id="bUndo" title="Ctrl+Z">Desfazer</button><button id="bRedo" title="Ctrl+Y">Refazer</button>
  <button id="bFit" title="Tecla F">Ajustar</button>
  <span id="projNome" class="mu" title="Projeto aberto (• = mudança ainda não salva)"></span>
- <button id="bNovo" title="Planta vazia">Novo</button><button id="bAbrirP" title="Abrir um projeto salvo (.lightplanta)">Abrir projeto</button><button id="bSalvar" class="badge ok" title="Ctrl+S">Salvar</button><button id="bSalvarC" title="Salvar com outro nome">Salvar como</button><button id="bVer" title="Gera um arquivo .html só para VER a planta (folhas, 2D e 3D), sem editar: mande por WhatsApp/e-mail">⇪ Visualizador</button><button id="bLink" title="Link e QR com prazo: quem abrir vê a planta (só ver) e sempre a última versão">🔗 Link / QR</button>
+ <button id="bNovo" title="Planta vazia">Novo</button><button id="bAbrirP" title="Abrir um projeto (.lightplanta) do LIGHT ou de qualquer pasta/pendrive; depois o Salvar guarda ele dentro deste LIGHT">Abrir projeto</button><button id="bSalvar" class="badge ok" title="Ctrl+S: guarda dentro do LIGHT e, se a planta tem link, atualiza o link junto">Salvar</button><button id="bSalvarC" title="Ctrl+Shift+S: guarda uma cópia na pasta que você escolher (PC, pendrive) para abrir em outro LIGHT">Salvar como…</button><button id="bVer" title="Gera um arquivo .html só para VER a planta (folhas, 2D e 3D), sem editar: mande por WhatsApp/e-mail">⇪ Visualizador</button><button id="bLink" title="Link e QR com prazo: quem abrir vê a planta (só ver) e sempre a última versão">🔗 Link / QR</button>
  <button id="bMvr">Abrir MVR</button><input type="file" id="fMvr" accept=".mvr,.zip" hidden><input type="file" id="fProj" accept=".lightplanta,.zip" hidden>
  <button id="bEx">Exemplo</button>
  <button id="bCad" class="badge" style="border-color:var(--amb);color:var(--amb)" title="Folhas para imprimir e PDF em vetor, com carimbo">Caderno técnico</button>
@@ -179,6 +184,8 @@ td.w{white-space:normal;min-width:220px}
   <button id="zFit" title="Ajustar tudo na tela (F)" aria-label="Ajustar"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
   <button class="so3d" id="bEst3d" title="Estilo MAQUETE: branco com contorno preto, truss preto e aparelhos na cor (como desenho técnico). Clique de novo = estilo real" aria-label="Estilo maquete"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg></button>
   <button class="so3d" id="bZoomSel" title="Zoom no objeto: clique num objeto e depois aqui (tecla Z)" aria-label="Zoom no objeto"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+  <button class="so3d on" id="b3Gira" title="Arrastar = GIRAR em volta (dedo ou botão esquerdo)" aria-label="Girar"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 11-2.3-5.7"/><path d="M20 4v5h-5"/></svg></button>
+  <button class="so3d" id="b3Move" title="Arrastar = MOVER a vista, sem girar (com 2 dedos também move)" aria-label="Mover"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg></button>
   <hr>
   <button class="so2d" data-tool="sel" title="Selecionar e mover (V)" aria-label="Selecionar"><svg viewBox="0 0 24 24"><path d="M5 3l14 8-6 1.5L10 19z"/></svg></button>
   <button class="so2d" data-tool="mao" title="Mover a vista (H). Também: arrastar o fundo" aria-label="Mover a vista"><svg viewBox="0 0 24 24"><path d="M8 13V5.5a1.5 1.5 0 013 0V12m0-7.5a1.5 1.5 0 013 0V12m0-6a1.5 1.5 0 013 0v8a6 6 0 01-6 6h-1a6 6 0 01-5-2.7L4 14.5a1.5 1.5 0 012.4-1.8L8 14.5"/></svg></button>
@@ -380,6 +387,7 @@ function arestas(k){if(EDG[k])return EDG[k];const g=GEO[k];if(!g)return null;con
   const o=mp.get(key);if(o){o.c++;if(o.c===2)o.d=o.n[0]*n[f]+o.n[1]*n[f+1]+o.n[2]*n[f+2]}else mp.set(key,{c:1,n:[n[f],n[f+1],n[f+2]],i:[f+e*3,f+((e+1)%3)*3],d:1})}}
  const out=[];for(const o of mp.values())if(o.c===1||(o.c===2&&o.d<cs))for(const i of o.i)out.push(t[i],t[i+1],t[i+2]);
  return EDG[k]=new Float32Array(out)}
+let gesto3d=false,C3c=null,_tw3=0,modo3d='girar';const TOQUE=matchMedia('(pointer:coarse)').matches;
 let girando3d=false,piv3=null;   // piv3 = ponto de giro travado no objeto embaixo do mouse (dono 20/12)
 let estilo3d=(()=>{try{return localStorage.getItem('planta.estilo3d')||'real'}catch(e){return'real'}})();
 function mkGL(cv){
@@ -466,9 +474,10 @@ function cena3d(){
 function caixaCena(){const xs=[],ys=[],zs=[];S.ap.forEach(a=>{xs.push(a.x);ys.push(a.y);zs.push(a.z)});S.est.filter(real).forEach(e=>{xs.push(e.x1,e.x2);ys.push(e.y);zs.push(e.z)});
  if(!S.palco.oculto){xs.push(S.palco.x1,S.palco.x2);ys.push(S.palco.y1,S.palco.y2);zs.push(0)}
  if(!xs.length)return[-5,5,-5,5,0,5];return[Math.min(...xs),Math.max(...xs),Math.min(...ys),Math.max(...ys),Math.min(0,...zs),Math.max(...zs)]}
-function render3d(){const cv=$('#gl3'),r=cv.getBoundingClientRect(),dp=window.devicePixelRatio||1,W=Math.round(r.width*dp),H=Math.round(r.height*dp);if(!W||!H)return;
+function render3d(){const cv=$('#gl3'),r=cv.getBoundingClientRect(),dp=Math.min(window.devicePixelRatio||1,TOQUE?1.25:2),W=Math.round(r.width*dp),H=Math.round(r.height*dp);if(!W||!H)return;
  if(!G3)G3=mkGL(cv)||false;if(!G3){$('#vtag').textContent='Este navegador não abriu o WebGL: a vista 3D não funciona aqui.';return}
- G3.draw(W,H,vp3(W,H),cena3d(),estilo3d==='maquete'?[1,1,1,1]:[.86,.88,.91,1]);$('#bEst3d')?.classList.toggle('on',estilo3d==='maquete');
+ if(!gesto3d||!C3c)C3c=cena3d();
+ G3.draw(W,H,vp3(W,H),C3c,estilo3d==='maquete'?[1,1,1,1]:[.86,.88,.91,1]);$('#bEst3d')?.classList.toggle('on',estilo3d==='maquete');
  $('#hint').textContent='Teclas 2 a 8 = vistas 3D prontas · F ajusta tudo · clique seleciona (fica azul, a câmera não mexe) · 👁 ou Z = zoom no objeto · Ctrl+G agrupa · duplo clique trava o ponto de giro';$('#vtag').textContent='3D · clique = selecionar · arrastar = girar (segurando em cima de um objeto, gira em volta dele) · botão direito arrastado = mover · roda = zoom · 👁 = zoom no objeto (Z) · duplo clique = travar o ponto de giro'}
 function ajustar3d(){const ls=[...S.ap.filter(a=>sel.has(a.id)&&visivel(a)).map(a=>({x:a.x,y:a.y,z:a.z})),...S.obj.filter(o=>selO.has(o.id)).flatMap(o=>o.tipo==='truss'?[pontaObj(o,-1),pontaObj(o,1)]:[o.o]).map(p=>({x:p[0],y:p[1],z:p[2]}))];
  if(ls.length){const ax=k=>ls.map(a=>a[k]),b=[Math.min(...ax('x'))-1,Math.max(...ax('x'))+1,Math.min(...ax('y'))-1,Math.max(...ax('y'))+1,Math.min(...ax('z'))-1,Math.max(...ax('z'))+1];c3.t=[(b[0]+b[1])/2,(b[2]+b[3])/2,(b[4]+b[5])/2];c3.d=Math.max(2,Math.hypot(b[1]-b[0],b[3]-b[2],b[5]-b[4])*.9);return render()}
@@ -630,7 +639,7 @@ function objSVG(ob,X,Y,s){
  if(r3){         // modelo real do MVR (malha 3D vista de cima/frente/lado)
   b=`<g transform="translate(${cx},${cy})">${sprSVG(r3,s,ob.tipo==='caixa'?.3:1)}</g>`+(sl?`<path d="${pth}" fill="rgba(63,169,245,.12)" stroke="#1e88e5" stroke-width="2" stroke-dasharray="5 3"/>`:'');
   if(ob.tipo==='truss'){const A=tela(pontaObj(ob,-1)),B=tela(pontaObj(ob,1));if(Math.hypot(B[0]-A[0],B[1]-A[1])>Math.max(ob.W,ob.H)*s*1.3)b+=eixoLinha(A[0],A[1],B[0],B[1])}
-  else if((ob.tipo!=='caixa'||sl)&&!(objSo&&ob.tipo==='talha')){const xs=hull.map(p=>p[0]);b+=`<text x="${Math.max(...xs)+5}" y="${cy+4}" font-size="11" font-weight="700" fill="#3b4350">${esc(ob.nome)}</text>`}
+  else if((ob.tipo!=='caixa'||sl)&&!(objSo&&ob.tipo==='talha')){const xs=hull.map(p=>p[0]);if(nomeOk(Math.max(...xs)+5,cy+4,ob.nome))b+=`<text x="${Math.max(...xs)+5}" y="${cy+4}" font-size="11" font-weight="700" fill="#3b4350">${esc(ob.nome)}</text>`}
   return`<g data-ob="${ob.id}">${b}</g>`;
  }
  const pcO=ob.cor||($('#ePeca').checked&&ob.tipo==='truss'?corTam(ob.L):'');
@@ -644,7 +653,7 @@ function objSVG(ob,X,Y,s){
  if(ob.tipo==='talha'){const r=Math.max(.15*s,7);
   const tc=ob.cor||'#c62828';b=view==='topo'?`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#fff" stroke="${tc}" stroke-width="2"/><path d="M${cx-r*.7} ${cy-r*.7}l${r*1.4} ${r*1.4}m0 ${-r*1.4}l${-r*1.4} ${r*1.4}" stroke="${tc}" stroke-width="2"/>`
    :`<path d="M${cx} ${cy}V${cy-Math.max(s,24)}" stroke="${tc}" stroke-width="1.5" stroke-dasharray="4 3"/><path d="M${cx-r*.8} ${cy-r*.6}h${r*1.6}l${-r*.8} ${r*1.2}z" fill="#fff" stroke="${tc}" stroke-width="2"/>`;
-  return`<g data-ob="${ob.id}">${sl?`<circle cx="${cx}" cy="${cy}" r="${r+5}" fill="rgba(63,169,245,.15)" stroke="#1e88e5" stroke-width="2" stroke-dasharray="5 3"/>`:''}${b}<text x="${cx+r+4}" y="${cy-r}" font-size="11" font-weight="700" fill="${tc}">${esc(ob.nome)}${ob.carga?' · '+ob.carga+' kg':''}</text></g>`;
+  return`<g data-ob="${ob.id}">${sl?`<circle cx="${cx}" cy="${cy}" r="${r+5}" fill="rgba(63,169,245,.15)" stroke="#1e88e5" stroke-width="2" stroke-dasharray="5 3"/>`:''}${b}${nomeOk(cx+r+4,cy-r,ob.nome+(ob.carga?' · '+ob.carga+' kg':''))?`<text x="${cx+r+4}" y="${cy-r}" font-size="11" font-weight="700" fill="${tc}">${esc(ob.nome)}${ob.carga?' · '+ob.carga+' kg':''}</text>`:''}</g>`;
  }
  const F={som:['#59616d','#1b1f24','url(#pSom)'],mesa:['#2b2f36','#000','url(#pMesa)'],led:['#1d2a3b','#0b0f15','url(#pLed)']}[ob.tipo]||['rgba(120,130,145,.22)','#5b6573',''];if(ob.cor)F[0]=ob.cor;
  const xs=hull.map(p=>p[0]),ys=hull.map(p=>p[1]),gr=Math.max(...xs)-Math.min(...xs)>40&&Math.max(...ys)-Math.min(...ys)>14;
@@ -652,7 +661,7 @@ function objSVG(ob,X,Y,s){
  if(ob.conf)b+=`<g transform="translate(${hull[0][0]},${hull[0][1]})" style="cursor:help"><title>Medida a conferir: ${esc(ob.fonte||'')}</title><circle r="7" fill="#ffb020" stroke="#1b1f24"/><text y="3.5" text-anchor="middle" font-size="10" font-weight="700" fill="#1b1f24">!</text></g>`;
  const tc=ob.tipo==='caixa'?'#3b4350':'#fff';
  if(ob.tipo==='caixa'&&!sl)return`<g data-ob="${ob.id}">${b}</g>`;   // peça de palco/cenário do MVR: nome só selecionada
- b+=gr?`<text x="${cx}" y="${cy+4}" text-anchor="middle" font-size="11" font-weight="700" fill="${tc}">${esc(ob.nome)}</text>`
+ if(nomeOk(gr?cx:Math.max(...xs)+5,cy+4,ob.nome,gr))b+=gr?`<text x="${cx}" y="${cy+4}" text-anchor="middle" font-size="11" font-weight="700" fill="${tc}">${esc(ob.nome)}</text>`
   :`<text x="${Math.max(...xs)+5}" y="${cy+4}" font-size="11" font-weight="700" fill="#3b4350">${esc(ob.nome)}</text>`;
  return`<g data-ob="${ob.id}">${b}</g>`;
 }
@@ -668,8 +677,19 @@ function escala(W,H,s){
  const L=[.1,.2,.5,1,2,5,10,20,50].find(v=>v*s>=70)||50,px=L*s,x=14,y=H-14;
  return`<g><rect x="${x-6}" y="${y-26}" width="${px+60}" height="32" rx="5" fill="rgba(255,255,255,.92)"/><rect x="${x}" y="${y-8}" width="${px/2}" height="6" fill="#1b1f24"/><rect x="${x+px/2}" y="${y-8}" width="${px/2}" height="6" fill="#fff" stroke="#1b1f24"/><text x="${x}" y="${y-12}" font-size="11" fill="#1b1f24">0</text><text x="${x+px}" y="${y-12}" font-size="11" fill="#1b1f24" text-anchor="middle">${esc(fmt(L))}</text></g>`;
 }
+let cam0=false,camR=null,ROT=null,_rf=0,_tf=0;
+// celular (dono 21/12): 1 desenho por quadro; no 2D o arrastar/pinça só desloca a imagem (viewBox) e redesenha ao soltar
+function renderRaf(){if(!_rf)_rf=requestAnimationFrame(()=>{_rf=0;render()})}
+function camRapida(fim){if(view==='3d'||cadAberto||!camR)return renderRaf();
+ const W=svg.clientWidth,H=svg.clientHeight,k=camR.s/cam.s;
+ svg.setAttribute('viewBox',`${W/2-(camR.x-cam.x)*camR.s-W/2*k} ${H/2+(camR.y-cam.y)*camR.s-H/2*k} ${W*k} ${H*k}`);cam0=true;
+ clearTimeout(_tf);if(fim)_tf=setTimeout(()=>render(),fim)}
+// visualizador: etiqueta que encostaria em outra não aparece (aproxime para ver)
+function livre(x,y,w,h){if(ROT.some(r=>x<r[0]+r[2]&&r[0]<x+w&&y<r[1]+r[3]&&r[1]<y+h))return false;ROT.push([x,y,w,h]);return true}
+const nomeOk=(x,y,t,meio)=>!ROT||livre(meio?x-String(t).length*3.3:x,y-10,String(t).length*6.6,13);
 function render(opt){        // opt = {W,H}: devolve o desenho como texto (quadro do caderno), sem mexer na tela
  if(!opt){$('#cv').classList.toggle('v3d',view==='3d');if(view==='3d')return render3d();if(cadAberto)return}
+ if(!opt){clearTimeout(_tf);if(cam0){cam0=false;svg.removeAttribute('viewBox')}camR={x:cam.x,y:cam.y,s:cam.s}}ROT=VER&&!opt?[]:null;
  const W=opt?opt.W:svg.clientWidth,H=opt?opt.H:svg.clientHeight;if(!W||!H)return'';
  const s=cam.s,X=h=>(h-cam.x)*s+W/2,Y=v=>-(v-cam.y)*s+H/2;
  const o=[];
@@ -712,7 +732,7 @@ function render(opt){        // opt = {W,H}: devolve o desenho como texto (quadr
  const pos=S.ap.filter(visivel).map(a=>{const[h,v]=proj(a),m=M(a.mod),fr=view!=='topo';
   const w=Math.max((view==='lado'?m.P:m.L)/1000*s,16),d=Math.max((fr?m.A:m.P)/1000*s,m.tipo==='barra'?7:16);
   return{a,x:X(h),y:Y(v),w,d,dx:X(h),dy:Y(v)}});
- if(afastar){
+ if(afastar&&!VER){
   const cl=[],lb=et().length*13;
   for(const p of pos){const c=cl.find(c=>Math.abs(c[0].x-p.x)<Math.max(c[0].w,p.w)*.9&&Math.abs(c[0].y-p.y)<Math.max(c[0].d,p.d)*.9);c?c.push(p):cl.push([p])}
   for(const c of cl)if(c.length>1){
@@ -740,7 +760,7 @@ function render(opt){        // opt = {W,H}: devolve o desenho como texto (quadr
   o.push(`<g data-id="${a.id}" transform="translate(${p.dx},${p.dy})">${bd?`<circle r="${r+3}" fill="none" stroke="#e53935" stroke-width="2.5"><title>${esc(conf.pr.filter(q=>q.ids.includes(a.id)).map(q=>q.t+': '+q.d).join('\n'))}</title></circle>`:''}${sl?`<rect x="${-p.w/2-5}" y="${-p.d/2-5}" width="${p.w+10}" height="${p.d+10}" rx="5" fill="rgba(63,169,245,.12)" stroke="#1e88e5" stroke-width="2" stroke-dasharray="5 3"/>`:''}${corpo}${$('#eEixo').checked?`<path d="M${-p.w/2-8} 0H${p.w/2+8}M0 ${-p.d/2-8}V${p.d/2+8}" stroke="#c0392b" stroke-width=".9" stroke-dasharray="6 2 1.5 2"/><circle r="1.8" fill="#c0392b"/>`:''}${a.obs?`<g style="cursor:help"><title>Observação: ${esc(a.obs)}</title><circle cx="${-p.w/2-2}" cy="${-p.d/2-2}" r="6" fill="#ffb020" stroke="#1b1f24"/><text x="${-p.w/2-2}" y="${-p.d/2+1.5}" text-anchor="middle" font-size="9" font-weight="700" fill="#1b1f24">i</text></g>`:''}</g>`);
  }
  for(const p of pos){const t=et(p.a);if(!t.length)continue;
-  const w=Math.max(...t.map(x=>x.length))*6.4+10,h=t.length*13+5,x=p.dx+p.w/2+6,y=p.dy-h/2;
+  const w=Math.max(...t.map(x=>x.length))*6.4+10,h=t.length*13+5,x=p.dx+p.w/2+6,y=p.dy-h/2;if(ROT&&(cam.s<12||!livre(x,y,w,h)))continue;
   o.push(`<g data-id="${p.a.id}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="#fff" stroke="${cor(p.a)}" stroke-width="1.5" opacity=".95"/>${t.map((l,i)=>`<text x="${x+5}" y="${y+13+i*13}" font-size="11" ${i?'':'font-weight="700"'} fill="${conf.bad.has(p.a.id)&&l.startsWith('U')?'#c62828':'#1b1f24'}">${esc(l)}</text>`).join('')}</g>`);
  }
  for(const n of S.anot.filter(n=>n.view===view)){const sl=selA.has(n.id);
@@ -759,9 +779,9 @@ function render(opt){        // opt = {W,H}: devolve o desenho como texto (quadr
 function et(a){
  if(!a)return[$('#eFid').checked,$('#eDmx').checked,$('#eModo').checked,$('#eNome').checked].filter(Boolean);
  const l=[];
- if($('#eFid').checked)l.push(a.fid?'ID '+a.fid:'ID —');
+ if($('#eFid').checked&&(a.fid||!VER))l.push(a.fid?'ID '+a.fid:'ID —');
  if($('#eNome').checked)l.push(M(a.mod).nome);
- if($('#eDmx').checked)l.push(a.uni&&a.end?`U${a.uni} · ${pad(a.end)}`:'a endereçar');
+ if($('#eDmx').checked&&(a.uni&&a.end||!VER))l.push(a.uni&&a.end?`U${a.uni} · ${pad(a.end)}`:'a endereçar');
  if($('#eModo').checked)l.push(a.modo||'');
  if(a.pix&&M(a.mod).tipo==='barra')l.push('pixel 1 '+PIXA[a.pix]);
  return l;
@@ -1086,6 +1106,20 @@ function textoModal(n){
   ()=>{const t=$('#txT').value.trim();if(!t)return;marca();if(n){n.txt=t;n.tam=+$('#txS').value;n.cor=$('#txC').value}else{const m={id:'n'+Date.now(),tipo:'texto',view,p1:textoModal.p,txt:t,tam:+$('#txS').value,cor:$('#txC').value};S.anot.push(m);selA=new Set([m.id]);ferramenta('sel')}tudo()});
  setTimeout(()=>$('#txT')?.focus(),30);
 }
+// dois dedos no celular (dono 21/12): pinça = zoom, 2 dedos arrastando = mover. Registrado ANTES dos outros: com 2 dedos eles não rodam
+function toque2(el,ini,mov,fim){const P=new Map();let g=null;
+ const par=()=>{const[a,b]=[...P.values()];return{d:Math.hypot(b[0]-a[0],b[1]-a[1])||1,m:[(a[0]+b[0])/2,(a[1]+b[1])/2]}};
+ el.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;P.set(e.pointerId,[e.clientX,e.clientY]);
+  if(P.size===2&&!g){g=par();ini(g)}if(g)e.stopImmediatePropagation()});
+ el.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;P.set(e.pointerId,[e.clientX,e.clientY]);if(!g)return;e.stopImmediatePropagation();
+  if(P.size<2)return;const q=par();mov(g,q.d/g.d,q.m[0]-g.m[0],q.m[1]-g.m[1],q.m)});
+ const up=e=>{if(!P.has(e.pointerId))return;P.delete(e.pointerId);if(g){e.stopImmediatePropagation();if(!P.size){g=null;fim()}}};
+ el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)}
+toque2(svg,g=>{drag=null;marq=null;g.c={...cam};g.r=svg.getBoundingClientRect()},
+ (g,k,dx,dy,m)=>{const r=g.r,W=r.width,H=r.height,ns=Math.max(6,Math.min(400,g.c.s*k));
+  const wx=g.c.x+(g.m[0]-r.left-W/2)/g.c.s,wy=g.c.y-(g.m[1]-r.top-H/2)/g.c.s;
+  cam.s=ns;cam.x=wx-(m[0]-r.left-W/2)/ns;cam.y=wy+(m[1]-r.top-H/2)/ns;camRapida()},
+ ()=>{svg.classList.remove('arr');render()});
 svg.addEventListener('pointerdown',e=>{
  svg.setPointerCapture(e.pointerId);if(e.button===2)dirDown={x:e.clientX,y:e.clientY};
  if(tool==='mao'||(VER&&tool!=='trena')||e.button===1||e.button===2||espaco){drag={t:'pan',x:e.clientX,y:e.clientY,cx:cam.x,cy:cam.y,mv:false};svg.classList.add('arr');return}
@@ -1114,12 +1148,12 @@ svg.addEventListener('pointerleave',()=>{$('#coord').textContent=''});
 svg.addEventListener('pointermove',e=>{
  const w=mundo(e),nm=view==='topo'?['X','Y']:view==='frente'?['X','Altura']:view==='lado'?['Y','Altura']:['Posição',''];
  $('#coord').textContent=`${nm[0]} ${fmt(w[0])}`+(view==='vara'?'':` · ${nm[1]} ${fmt(w[1])}`);
- if(tool==='trena'&&trP1&&!drag){mouseW=encaixe(e);return render()}
+ if(tool==='trena'&&trP1&&!drag){mouseW=encaixe(e);return renderRaf()}
  if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
  if(!drag.mv&&Math.hypot(dx,dy)<3)return;
- if(drag.t==='pan'){drag.mv=true;cam.x=drag.cx-dx/cam.s;cam.y=drag.cy+dy/cam.s;return render()}
+ if(drag.t==='pan'){drag.mv=true;cam.x=drag.cx-dx/cam.s;cam.y=drag.cy+dy/cam.s;return camRapida()}
  if(drag.t==='vr')return;
- if(drag.t==='box'){drag.mv=true;const r=svg.getBoundingClientRect();marq={x0:drag.x-r.left,y0:drag.y-r.top,x1:e.clientX-r.left,y1:e.clientY-r.top};return render()}
+ if(drag.t==='box'){drag.mv=true;const r=svg.getBoundingClientRect();marq={x0:drag.x-r.left,y0:drag.y-r.top,x1:e.clientX-r.left,y1:e.clientY-r.top};return renderRaf()}
  if(!drag.mv){marca();drag.mv=true}
  const q=e.altKey?.001:e.shiftKey?.5:snapQ;
  if(drag.t==='an'){const ddx=rnd(dx/cam.s,q),ddy=rnd(-dy/cam.s,q);drag.st.forEach(({n,p1,p2})=>{n.p1=[+(p1[0]+ddx).toFixed(3),+(p1[1]+ddy).toFixed(3)];if(p2)n.p2=[+(p2[0]+ddx).toFixed(3),+(p2[1]+ddy).toFixed(3)]});return render()}
@@ -1143,32 +1177,37 @@ svg.addEventListener('pointerup',()=>{
   marq=null;drag=null;return tudo(1)}
  if(drag&&drag.t==='pan'&&!drag.mv&&tool!=='mao'&&false){}
  else if(drag&&drag.mv&&(drag.t==='ap'||drag.t==='an'||drag.t==='ob'))tudo();
- drag=null;svg.classList.remove('arr');
+ const fp=cam0;drag=null;svg.classList.remove('arr');if(fp)render();
 });
 svg.addEventListener('wheel',e=>{
  e.preventDefault();const r=svg.getBoundingClientRect(),W=r.width,H=r.height,mx=e.clientX-r.left,my=e.clientY-r.top;
  if(e.altKey&&sel.size){marca();S.ap.forEach(a=>{if(sel.has(a.id))a.rot=((a.rot+(e.deltaY>0?15:-15))%360+360)%360});return tudo()}
  const wx=cam.x+(mx-W/2)/cam.s,wy=cam.y-(my-H/2)/cam.s,ns=Math.max(6,Math.min(400,cam.s*(e.deltaY>0?.88:1.14)));
- cam.x=wx-(mx-W/2)/ns;cam.y=wy+(my-H/2)/ns;cam.s=ns;render();
+ cam.x=wx-(mx-W/2)/ns;cam.y=wy+(my-H/2)/ns;cam.s=ns;camRapida(160);
 },{passive:false});
 const ro=new ResizeObserver(()=>render());ro.observe(svg);ro.observe($('#gl3'));
 {const cv=$('#gl3');let d3=null;
  const pegar=(e,W,H)=>{const r=cv.getBoundingClientRect();return pick3d(e.clientX-r.left,e.clientY-r.top,r.width,r.height)};
+ toque2(cv,g=>{d3=null;girando3d=false;piv3=null;gesto3d=true;g.c={t:[...c3.t],d:c3.d}},
+  (g,k,dx,dy)=>{c3.d=Math.max(.3,g.c.d/k);const q=c3.d*.0016,sx=-Math.sin(c3.yaw),cx=Math.cos(c3.yaw),
+   up=[-Math.sin(c3.pit)*Math.cos(c3.yaw),-Math.sin(c3.pit)*Math.sin(c3.yaw),Math.cos(c3.pit)];
+   c3.t=[0,1,2].map(i=>g.c.t[i]-dx*q*[sx,cx,0][i]+dy*q*up[i]);renderRaf()},
+  ()=>{gesto3d=false;cv.style.cursor='';render()});
  cv.addEventListener('contextmenu',e=>{e.preventDefault();if(arrastou(e))return;const b=pegar(e);
   if(b&&b.t==='e'){sel.clear();selA.clear();selO.clear();selE={id:b.id,pc:null};tudo(1);return menuVara(e.clientX,e.clientY)}
   if(b&&b.t==='o'){if(!selO.has(b.id))selO=new Set([b.id]);sel.clear();selA.clear();selE=null;tudo(1);return menuObjetos(e.clientX,e.clientY)}
   if(b&&!sel.has(b.id)){sel.clear();sel.add(b.id);selA.clear();selO.clear();selE=null;tudo(1)}
   if(b||sel.size)menuAparelhos(e.clientX,e.clientY);else if(selO.size)menuObjetos(e.clientX,e.clientY)});
  cv.addEventListener('pointerdown',e=>{if(e.button===2)dirDown={x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId);
-  d3={x:e.clientX,y:e.clientY,pan:e.button!==0||e.shiftKey||espaco,yaw:c3.yaw,pit:c3.pit,t:[...c3.t],mov:false};
+  d3={x:e.clientX,y:e.clientY,pan:e.button!==0||e.shiftKey||espaco||modo3d==='mover',yaw:c3.yaw,pit:c3.pit,t:[...c3.t],mov:false};
   if(!d3.pan){const b=pegar(e);d3.piv=b?centro3d(b):null}});        // segurou em cima de um objeto = gira em volta dele
  cv.addEventListener('pointermove',e=>{if(!d3)return;const dx=e.clientX-d3.x,dy=e.clientY-d3.y;
   if(!d3.mov){if(Math.hypot(dx,dy)<4)return;d3.mov=true;cv.style.cursor=d3.pan?'move':'grabbing';if(!d3.pan){girando3d=true;piv3=d3.piv;if(visBt!=='3d')marcaVis('3d')}}
   if(d3.pan){const k=c3.d*.0016,sx=-Math.sin(c3.yaw),cx=Math.cos(c3.yaw);       // mover a vista no plano da tela
    const up=[-Math.sin(c3.pit)*Math.cos(c3.yaw),-Math.sin(c3.pit)*Math.sin(c3.yaw),Math.cos(c3.pit)];
    c3.t=[0,1,2].map(i=>d3.t[i]-dx*k*[sx,cx,0][i]+dy*k*up[i])}
-  else{c3.yaw=d3.yaw-dx*.007;c3.pit=Math.max(-1.45,Math.min(1.45,d3.pit+dy*.007));if(d3.piv)c3.t=orbita(d3,c3.yaw,c3.pit)}render()});
- cv.addEventListener('pointerup',e=>{const d=d3;d3=null;cv.style.cursor='';piv3=null;if(girando3d){girando3d=false;render()}
+  else{c3.yaw=d3.yaw-dx*.007;c3.pit=Math.max(-1.45,Math.min(1.45,d3.pit+dy*.007));if(d3.piv)c3.t=orbita(d3,c3.yaw,c3.pit)}gesto3d=true;renderRaf()});
+ cv.addEventListener('pointerup',e=>{const d=d3,eg=gesto3d;d3=null;gesto3d=false;cv.style.cursor='';piv3=null;if(girando3d||eg){girando3d=false;render()}
   if(!d||d.pan||d.mov)return;
   // clique sem arrastar = seleciona a superfície que está embaixo do mouse (a câmera NÃO se mexe; 👁 aproxima)
   const best=pegar(e),ct=e.ctrlKey||e.metaKey;
@@ -1184,7 +1223,7 @@ const ro=new ResizeObserver(()=>render());ro.observe(svg);ro.observe($('#gl3'));
    let best=null,bd=90;[...S.ap.filter(visivel).map(a=>[a.x,a.y,a.z]),...($('#eObj').checked?S.obj.filter(o=>o.tipo!=='caixa').map(o=>o.o):[])].forEach(p=>{const q=tela(p);if(q){const d=Math.hypot(q[0]-mx,q[1]-my);if(d<bd){bd=d;best=p}}});
    if(!best&&sel.size){const l=S.ap.filter(a=>sel.has(a.id));best=[0,1,2].map(i=>l.reduce((t,a)=>t+[a.x,a.y,a.z][i],0)/l.length)}
    if(best)c3.t=c3.t.map((v,i)=>v+(best[i]-v)*.25)}
-  c3.d=Math.max(.3,c3.d*(e.deltaY>0?1.14:.88));render()},{passive:false});
+  c3.d=Math.max(.3,c3.d*(e.deltaY>0?1.14:.88));gesto3d=true;renderRaf();clearTimeout(_tw3);_tw3=setTimeout(()=>{gesto3d=false},250)},{passive:false});
  cv.addEventListener('dblclick',e=>{        // trava o ponto de giro: aparelho/objeto mais perto do clique, senão o chão
   const r=cv.getBoundingClientRect(),W=r.width,H=r.height,VP=vp3(W,H),mx=e.clientX-r.left,my=e.clientY-r.top;
   const tela=p=>{const v=[0,1,2,3].map(i=>VP[i]*p[0]+VP[4+i]*p[1]+VP[8+i]*p[2]+VP[12+i]);return v[3]>0?[(v[0]/v[3]+1)/2*W,(1-v[1]/v[3])/2*H]:null};
@@ -1927,8 +1966,20 @@ async function projBlob(){
 async function projSalvar(como){
  if(inicio&&!S.ap.length&&!S.obj.length)return abrir('Nada para salvar','<p>Abra um MVR, um projeto ou o exemplo primeiro.</p>');
  try{const nome=(PROJ.nome||(S.nome||'Planta').replace(/\.(mvr|zip|lightplanta)$/i,'')).replace(/[\\/:*?"<>|]+/g,' ').trim()||'Planta';
-  const blob=await projBlob();
-  if(window.plantaProjeto){const r=await window.plantaProjeto.salvar(nome+'.lightplanta',blob,como?'':PROJ.caminho);if(!r||r.cancelado)return;PROJ.caminho=r.caminho||'';PROJ.nome=r.nome||nome}
+  let blob=await projBlob();
+  // Salvar (dono 21/12) = grava DENTRO do LIGHT e, se a planta tem link no prazo, atualiza o link junto.
+  // Salvar como = escolhe a pasta (PC, pendrive): é o "exportar" para levar a outro LIGHT.
+  if(window.plantaProjeto&&!como&&window.plantaProjeto.salvarLight){
+   let lk='';
+   if(S.link&&S.link.id&&window.plantaLink&&!(S.link.fim&&S.link.fim<hojeISO())){
+    aviso('Salvando e atualizando o link…');
+    try{const r=await plantaLink.publicar(nome,blob,S.link.inicio,S.link.fim,S.link.id);
+     S.link={...S.link,id:r.id,versao:r.versao,link:r.link||S.link.link,em:r.atualizado_em||new Date().toISOString()};lk=' · link atualizado (versão '+r.versao+')';
+    }catch(e){lk=' · o link NÃO foi atualizado ('+(e?.message||e)+'): tente ⟳ ATUALIZAR LINK em 🔗 Link / QR'}
+    blob=await projBlob()}   // de novo: o projeto guarda a versão nova do link
+   const r=await window.plantaProjeto.salvarLight(nome+'.lightplanta',blob);PROJ.caminho=r.caminho||'';PROJ.nome=r.nome||nome;
+   PROJ.sujo=false;projUI();aviso('Salvo no LIGHT: '+PROJ.nome+lk);return}
+  if(window.plantaProjeto){const r=await window.plantaProjeto.salvar(nome+'.lightplanta',blob,'');if(!r||r.cancelado)return;PROJ.caminho=r.caminho||'';PROJ.nome=r.nome||nome}
   else{await salvarArquivos([{nome:nome+'.lightplanta',blob}]);PROJ.nome=nome}
   PROJ.sujo=false;projUI();aviso('Salvo: '+PROJ.nome+(PROJ.caminho?' ('+PROJ.caminho+')':''))
  }catch(err){if(err?.code==='declined')return;abrir('Não deu para salvar o projeto',`<p>${esc(err?.message||String(err))}</p>`)}}
@@ -2027,6 +2078,8 @@ $('#wAbrirP').onclick=projAbrir;$('#wMvr').onclick=()=>$('#fMvr').click();$('#wE
 $('#wUlt').onclick=()=>{if(!ULT)return;S=ULT;S.anot=S.anot||[];S.obj=S.obj||[];inicio=false;projUI();tudo();ajustar()};
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();projSalvar(e.shiftKey)}},true);
 $('#bCad').onclick=()=>cadAbrir(true);
+const modo3dSet=m=>{modo3d=m;$('#b3Gira').classList.toggle('on',m==='girar');$('#b3Move').classList.toggle('on',m==='mover')};
+$('#b3Gira').onclick=()=>modo3dSet('girar');$('#b3Move').onclick=()=>modo3dSet('mover');
 $('#bEst3d').onclick=()=>{estilo3d=estilo3d==='maquete'?'real':'maquete';try{localStorage.setItem('planta.estilo3d',estilo3d)}catch(e){}render()};
 
 window.claude?.hot?.snapshot?.(()=>({S}));function start(){carregar();if(VER)return verAbrir();boasUI();projUI();document.querySelectorAll('#vistas button').forEach(b=>b.classList.toggle('on',b.dataset.v===view));ferramenta('sel');tudo();requestAnimationFrame(ajustar)}window.claude?.hot?.ready?window.claude.hot.ready(start):start();
